@@ -46,7 +46,7 @@ export interface PipelineOptions {
   logDir?: string;
 }
 
-export type PipelinePhase = 'read' | 'analyze' | 'report';
+type PipelinePhase = 'read' | 'analyze' | 'report';
 
 export interface ResolvedPhases {
   runRead: boolean;

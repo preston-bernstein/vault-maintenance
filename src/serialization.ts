@@ -8,7 +8,7 @@ import { isMarkdownFile } from './vault-fs/vault-files.js';
 import type { ReportData, ScanResult, VaultFile, WikiLink } from './types.js';
 
 /** JSON-safe shape for ScanResult (Maps as plain objects). */
-export interface ScanResultJSON {
+interface ScanResultJSON {
   files: VaultFile[];
   mdFiles: VaultFile[];
   links: WikiLink[];
