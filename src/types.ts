@@ -33,7 +33,7 @@ export interface ScanResult {
   filenameIndex: Map<string, VaultFile[]>;
 }
 
-export type LinkStatus = 'resolved' | 'broken' | 'ambiguous';
+type LinkStatus = 'resolved' | 'broken' | 'ambiguous';
 
 export interface LinkResolution {
   link: WikiLink;

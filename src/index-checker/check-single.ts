@@ -14,11 +14,7 @@ function targetName(link: WikiLink): string {
  * True if filePath is within scopeDir within the given depth.
  * Depth = max number of path segments below scopeDir (e.g. depth 2 → same dir or one subdir).
  */
-export function isInScope(
-  filePath: string,
-  scopeDir: string,
-  depth: number,
-): boolean {
+function isInScope(filePath: string, scopeDir: string, depth: number): boolean {
   const rel = scopeDir === '.' ? filePath : relative(scopeDir, filePath);
   if (rel.startsWith('..')) return false;
   let slashCount = 0;

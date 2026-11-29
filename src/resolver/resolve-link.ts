@@ -13,12 +13,12 @@ import type {
 } from '../types.js';
 
 /** Build a resolved result (one target file). */
-export function resolved(link: WikiLink, file: VaultFile): LinkResolution {
+function resolved(link: WikiLink, file: VaultFile): LinkResolution {
   return { link, status: 'resolved', resolvedTo: file, candidates: [file] };
 }
 
 /** Build a broken result (no matching file). */
-export function broken(link: WikiLink): LinkResolution {
+function broken(link: WikiLink): LinkResolution {
   return { link, status: 'broken', resolvedTo: null, candidates: [] };
 }
 
