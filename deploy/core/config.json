@@ -1,0 +1,9 @@
+{
+  "vaultPath": "/vault",
+  "excludePatterns": [".obsidian/**", ".claude/**", ".trash/**", ".DS_Store"],
+  "reportFolder": "Vault Reports",
+  "indexCheckDepth": 2,
+  "ai": {
+    "enabled": false
+  }
+}
