@@ -100,3 +100,17 @@ describe('deploy/core deploy.sh', () => {
     expect(script).not.toContain('NotImplementedError');
   });
 });
+
+describe('vault access', () => {
+  it('mounts the vault read-only and only the report folder writable', async () => {
+    const { readFileSync } = await import('node:fs');
+    const unit = readFileSync(
+      new URL('../deploy/core/vault-maintenance.service', import.meta.url),
+      'utf8',
+    );
+    expect(unit).toContain('-v /mnt/nas/obsidian-vault:/vault:ro ');
+    expect(unit).toContain(
+      '-v "/mnt/nas/obsidian-vault/Vault Reports:/vault/Vault Reports" ',
+    );
+  });
+});
