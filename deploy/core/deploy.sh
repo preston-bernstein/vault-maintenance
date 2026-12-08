@@ -7,6 +7,7 @@ SSH_HOST="${SSH_HOST:-core-agent}"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 REMOTE_DIR=""
+SHORT_SHA=""
 
 log() {
   printf '%s\n' "$*" >&2
@@ -28,6 +29,20 @@ require_tools() {
   done
 }
 
+# Ship only what is on origin/main: the build is tagged with the commit, so it must be a pushed one.
+check_release() {
+  git -C "$REPO_ROOT" fetch -q origin main
+  if [[ "$(git -C "$REPO_ROOT" rev-parse HEAD)" != "$(git -C "$REPO_ROOT" rev-parse origin/main)" ]]; then
+    log "HEAD is not origin/main; check out and pull main first"
+    exit 1
+  fi
+  if [[ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]]; then
+    log "working tree is not clean; commit or discard changes first"
+    exit 1
+  fi
+  SHORT_SHA="$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
+}
+
 ship_source() {
   log "shipping commit $(git -C "$REPO_ROOT" rev-parse --short HEAD) to $SSH_HOST:$REMOTE_DIR"
   git -C "$REPO_ROOT" archive HEAD | ssh "$SSH_HOST" "tar -x -C '$REMOTE_DIR'"
@@ -41,7 +56,7 @@ ship_source() {
 install_on_host() {
   ssh "$SSH_HOST" "set -euo pipefail
     cd '$REMOTE_DIR'
-    sudo docker build -f deploy/core/Dockerfile -t vault-maintenance:latest .
+    sudo docker build -f deploy/core/Dockerfile -t vault-maintenance:latest -t vault-maintenance:${SHORT_SHA} .
     sudo install -d -m 755 /etc/vault-maintenance
     sudo install -m 644 -o root -g root config.json /etc/vault-maintenance/config.json
     sudo install -m 644 -o root -g root vault-maintenance.service /etc/systemd/system/vault-maintenance.service
@@ -51,6 +66,7 @@ install_on_host() {
 }
 
 main() {
+  check_release
   require_tools
   trap cleanup EXIT
   REMOTE_DIR="$(ssh "$SSH_HOST" 'mktemp -d /tmp/vm-XXXXXX')"

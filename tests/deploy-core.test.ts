@@ -70,6 +70,44 @@ describe('deploy/core Dockerfile', () => {
   });
 });
 
+describe('deploy/core pinning and release checks', () => {
+  it('pins both FROM lines to a digest', () => {
+    const froms = readDeployFile('Dockerfile')
+      .split('\n')
+      .filter((line) => line.startsWith('FROM '));
+    expect(froms).toHaveLength(2);
+    for (const line of froms) {
+      expect(line).toMatch(
+        /^FROM node:22-bookworm-slim@sha256:[0-9a-f]{64}( |$)/,
+      );
+    }
+  });
+
+  it('tags the build with the short commit SHA as well as latest', () => {
+    const script = readDeployFile('deploy.sh');
+    expectContainsAll(script, [
+      'rev-parse --short HEAD',
+      'vault-maintenance:${SHORT_SHA}',
+      'vault-maintenance:latest',
+    ]);
+  });
+
+  it('refuses to ship unless HEAD equals origin/main and the tree is clean', () => {
+    const script = readDeployFile('deploy.sh');
+    expectContainsAll(script, [
+      'fetch -q origin main',
+      'rev-parse HEAD',
+      'rev-parse origin/main',
+      'status --porcelain',
+    ]);
+    const main = script.slice(script.indexOf('main() {'));
+    expect(main.indexOf('check_release')).toBeGreaterThan(-1);
+    expect(main.indexOf('check_release')).toBeLessThan(
+      main.indexOf('require_tools'),
+    );
+  });
+});
+
 describe('deploy/core config.json', () => {
   it('points at the mounted vault with AI off', () => {
     const config = JSON.parse(readDeployFile('config.json')) as {
