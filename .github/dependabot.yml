@@ -3,6 +3,7 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
     directory: /
@@ -11,6 +12,7 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: npm
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
     directory: /ci-tools
@@ -19,6 +21,7 @@ updates:
     cooldown:
       default-days: 7
   - package-ecosystem: pip
+    open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
     directory: /ci-tools
