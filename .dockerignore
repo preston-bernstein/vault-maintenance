@@ -1,0 +1,14 @@
+# Keeps secrets, git history and caches out of the build context. Pack: docker, rule docker-dockerignore.
+.git
+.github
+.venv
+node_modules
+**/__pycache__
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+tests
+docs
+compose*.y*ml

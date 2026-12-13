@@ -8,6 +8,10 @@ function readDeployFile(name: string): string {
   return readFileSync(resolve(deployDir, name), 'utf8');
 }
 
+function readRepoFile(name: string): string {
+  return readFileSync(resolve(deployDir, '../..', name), 'utf8');
+}
+
 function expectContainsAll(text: string, expected: string[]): void {
   for (const snippet of expected) {
     expect(text, `missing: ${snippet}`).toContain(snippet);
@@ -55,14 +59,14 @@ describe('deploy/core timer unit', () => {
   });
 });
 
-describe('deploy/core Dockerfile', () => {
+describe('Dockerfile', () => {
   it('builds on node 22 and runs as the node user', () => {
-    const dockerfile = readDeployFile('Dockerfile');
+    const dockerfile = readRepoFile('Dockerfile');
     expectContainsAll(dockerfile, [
       'node:22-bookworm-slim',
       'npm run build',
       'npm ci --omit=dev --ignore-scripts',
-      'USER node',
+      'USER 1000:1000',
       'node',
       'dist/cli.js',
     ]);
@@ -72,7 +76,7 @@ describe('deploy/core Dockerfile', () => {
 
 describe('deploy/core pinning and release checks', () => {
   it('pins both FROM lines to a digest', () => {
-    const froms = readDeployFile('Dockerfile')
+    const froms = readRepoFile('Dockerfile')
       .split('\n')
       .filter((line) => line.startsWith('FROM '));
     expect(froms).toHaveLength(2);
@@ -150,5 +154,19 @@ describe('vault access', () => {
     expect(unit).toContain(
       '-v "/mnt/nas/obsidian-vault/Vault Reports:/vault/Vault Reports" ',
     );
+  });
+});
+
+describe('deploy/core build context', () => {
+  const ignore = readRepoFile('.dockerignore');
+
+  it('keeps git history, secrets and caches out of the image build', () => {
+    expectContainsAll(ignore, [
+      '.git',
+      'node_modules',
+      '.env',
+      '*.pem',
+      '*.key',
+    ]);
   });
 });
