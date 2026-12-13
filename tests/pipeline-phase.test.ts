@@ -7,8 +7,8 @@ import { runPipeline } from '../src/run-pipeline.js';
 import {
   deserializeScanResult,
   deserializeReportData,
-} from '../src/serialization.js';
-import type { ReportData } from '../src/types.js';
+} from '../src/core/serialization.js';
+import type { ReportData } from '../src/core/types.js';
 import { TEST_VAULT } from './test-vault.js';
 
 const FIXTURES_DIR = resolve(import.meta.dirname, 'fixtures');

@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { generateReport, writeReport } from '../src/reporter.js';
+import { generateReport } from '../src/core/reporter.js';
+import { writeReport } from '../src/adapters/report-writer.js';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import type { LinkResolution, ReportData } from '../src/types.js';
+import type { LinkResolution, ReportData } from '../src/core/types.js';
 
 function makeReportData(overrides: Partial<ReportData> = {}): ReportData {
   return {

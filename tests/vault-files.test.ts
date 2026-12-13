@@ -1,13 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import {
   matchesExclude,
-  readFileContentSafe,
   toRelativePath,
   lastPathSegment,
   isMarkdownFile,
   stripMdExtension,
+} from '../src/core/vault-paths.js';
+import {
+  readFileContentSafe,
   walkDir,
-} from '../src/vault-fs/vault-files.js';
+} from '../src/adapters/vault-fs/vault-files.js';
 import { join } from 'node:path';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

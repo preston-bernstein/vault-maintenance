@@ -3,7 +3,7 @@
  * markdown report. Used by reporter.ts generateReport().
  */
 
-import { stripMdExtension } from '../vault-fs/vault-files.js';
+import { stripMdExtension } from '../vault-paths.js';
 import type {
   AISuggestion,
   IndexReport,

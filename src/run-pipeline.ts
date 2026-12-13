@@ -5,28 +5,36 @@
  * that needs prior output (scan for analyze, analysis for report). Enact (--apply) is reserved.
  */
 
-import { loadConfig } from './config.js';
-import { scanVault } from './scanner.js';
-import { resolveLinks, getBrokenAndAmbiguousLinks } from './resolver.js';
-import { checkIndexes, indexReportHasIssues } from './index-checker.js';
-import { generateReport, writeReport } from './reporter.js';
-import { suggestFixes } from './ai-suggester.js';
+import { loadConfig } from './adapters/config.js';
+import { scanVault } from './adapters/scanner.js';
+import { resolveLinks, getBrokenAndAmbiguousLinks } from './core/resolver.js';
+import { checkIndexes, indexReportHasIssues } from './core/index-checker.js';
+import { generateReport } from './core/reporter.js';
+import { writeReport } from './adapters/report-writer.js';
+import { suggestFixes } from './adapters/ai-suggester.js';
 import {
   serializeScanResult,
   serializeReportData,
+} from './core/serialization.js';
+import {
   readScanResultFromFile,
   readReportDataFromFile,
   writeToFile,
-} from './serialization.js';
+} from './adapters/serialization-files.js';
 import {
   startLogFile,
   endLogFile,
   isLogging,
   writeLogLine,
   log,
-} from './logging/logger.js';
-import { formatError } from './formatting/format.js';
-import type { AISuggestion, Config, ReportData, ScanResult } from './types.js';
+} from './adapters/logging/logger.js';
+import { formatError } from './core/formatting/format.js';
+import type {
+  AISuggestion,
+  Config,
+  ReportData,
+  ScanResult,
+} from './core/types.js';
 
 export interface PipelineOptions {
   configPath?: string;

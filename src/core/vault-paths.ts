@@ -1,28 +1,9 @@
 /**
- * Vault files: directory walk, glob-style exclude matching, safe read,
- * and paths (relative, last segment). Error/date formatting lives in
- * ./format.js, since those aren't filesystem-specific.
+ * Vault paths: glob-style exclude matching and relative path helpers.
+ * Pure string work; the directory walk and file reads live in adapters/vault-fs.
  */
 
-import { readdir, readFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
-
-/**
- * Recursively list all files in a directory.
- * Returns absolute paths.
- */
-export async function walkDir(dir: string): Promise<string[]> {
-  const entries = await readdir(dir, { withFileTypes: true, recursive: true });
-  const files: string[] = [];
-
-  for (const entry of entries) {
-    if (entry.isFile()) {
-      files.push(join(entry.parentPath ?? dir, entry.name));
-    }
-  }
-
-  return files;
-}
+import { relative } from 'node:path';
 
 const globCache = new Map<string, RegExp>();
 
@@ -61,17 +42,6 @@ function matchGlob(path: string, pattern: string): boolean {
   }
 
   return getGlobRegex(pattern).test(path);
-}
-
-/** Read file UTF-8; returns null on any error (permission, ENOENT, etc.). */
-export async function readFileContentSafe(
-  path: string,
-): Promise<string | null> {
-  try {
-    return await readFile(path, 'utf-8');
-  } catch {
-    return null;
-  }
 }
 
 export function toRelativePath(

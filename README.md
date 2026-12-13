@@ -102,12 +102,8 @@ Code layout:
 
 - `src/cli.ts`: CLI entry and exit codes.
 - `src/run-pipeline.ts`: the three phases.
-- `src/scanner.ts`: walks the vault and parses wiki-links.
-- `src/resolver/`: resolves each link.
-- `src/index-checker/`: checks Index and Overview pages.
-- `src/ai-suggester.ts` and `src/ai-providers/`: AI prompts and the Claude and OpenAI calls.
-- `src/reporter/`: builds and writes the report.
-- `src/config.ts`: loads the config.
+- `src/core/`: pure logic with no I/O (link parsing, resolving, index checks, report text, prompts, config merge).
+- `src/adapters/`: I/O (vault scan, file reads and writes, logging, config file, Claude and OpenAI calls).
 - `scripts/`: gate scripts from the stack packs, and `setup-launchd.ts`.
 
 The gates and rules for contributors are in [AGENTS.md](AGENTS.md).

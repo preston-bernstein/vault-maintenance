@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseWikiLinks } from '../src/wiki-links/wiki-link-parser.js';
+import { parseWikiLinks } from '../src/core/wiki-links/wiki-link-parser.js';
 
 describe('parseWikiLinks', () => {
   it('extracts simple wiki-links', () => {

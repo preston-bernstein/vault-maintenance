@@ -6,8 +6,12 @@
 
 import { Command } from 'commander';
 import { runPipeline } from './run-pipeline.js';
-import { formatError } from './formatting/format.js';
-import { writeLogLine, endLogFile, isLogging } from './logging/logger.js';
+import { formatError } from './core/formatting/format.js';
+import {
+  writeLogLine,
+  endLogFile,
+  isLogging,
+} from './adapters/logging/logger.js';
 
 const program = new Command();
 

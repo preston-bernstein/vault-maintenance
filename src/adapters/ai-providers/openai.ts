@@ -2,7 +2,7 @@
  * OpenAI provider. Uses fetch to the REST API (no SDK dependency).
  */
 
-import type { AIConfig } from '../types.js';
+import type { AIConfig } from '../../core/types.js';
 
 export async function completeOpenAI(
   prompt: string,

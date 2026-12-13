@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 bash scripts/core-validate.sh
+bash scripts/core-logic-validate.sh
 bash scripts/gha-validate.sh
 bash scripts/writing-validate.sh
 bash scripts/js-validate.sh

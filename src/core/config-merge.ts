@@ -1,15 +1,13 @@
 /**
- * Load and merge config from JSON. Uses safe coercion and defaults for missing/invalid values.
+ * Merge parsed config JSON with defaults. Uses safe coercion and defaults for missing/invalid values.
+ * Reading the file is adapters/config.ts.
  */
 
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import type { Config, AIProviderId } from './types.js';
-import { formatError } from './formatting/format.js';
 
 const VALID_PROVIDERS = new Set<string>(['claude', 'openai']);
 
-const DEFAULTS: Config = {
+export const DEFAULTS: Config = {
   vaultPath: '/path/to/your/vault',
   excludePatterns: ['.obsidian/**', '.claude/**', '.DS_Store'],
   reportFolder: 'Development/Vault Reports',
@@ -47,31 +45,7 @@ function safeStringArray(value: unknown, defaultVal: string[]): string[] {
   return value.filter((p): p is string => typeof p === 'string');
 }
 
-export async function loadConfig(configPath?: string): Promise<Config> {
-  const path =
-    configPath ??
-    resolve(import.meta.dirname, '..', 'vault-maintenance.config.json');
-
-  try {
-    const raw = await readFile(path, 'utf-8');
-    const parsed = JSON.parse(raw);
-    return mergeConfig(parsed);
-  } catch (err) {
-    const isMissingFile =
-      typeof err === 'object' &&
-      err !== null &&
-      'code' in err &&
-      (err as NodeJS.ErrnoException).code === 'ENOENT';
-    if (!isMissingFile) {
-      process.stderr.write(
-        `Warning: failed to load config (${formatError(err)}), using defaults\n`,
-      );
-    }
-    return { ...DEFAULTS };
-  }
-}
-
-function mergeConfig(parsed: unknown): Config {
+export function mergeConfig(parsed: unknown): Config {
   if (!isRecord(parsed)) return { ...DEFAULTS };
 
   const logDir = safeString(parsed.logDir, '');

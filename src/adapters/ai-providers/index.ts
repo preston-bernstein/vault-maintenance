@@ -3,7 +3,7 @@
  * Add a new provider by implementing a completeX(prompt, config, apiKey) and wiring it here.
  */
 
-import type { AIProviderId, AIConfig } from '../types.js';
+import type { AIProviderId, AIConfig } from '../../core/types.js';
 import { completeClaude } from './claude.js';
 import { completeOpenAI } from './openai.js';
 

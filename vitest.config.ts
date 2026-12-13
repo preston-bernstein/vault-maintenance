@@ -11,7 +11,7 @@ export default defineConfig({
       exclude: [
         'src/index.ts',
         'src/run-pipeline.ts',
-        'src/types.ts',
+        'src/core/types.ts',
         '**/*.test.ts',
       ],
       thresholds: {

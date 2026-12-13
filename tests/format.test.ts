@@ -3,7 +3,7 @@ import {
   formatError,
   isValidDate,
   toISODateString,
-} from '../src/formatting/format.js';
+} from '../src/core/formatting/format.js';
 
 describe('formatError', () => {
   it('returns message for Error', () => {

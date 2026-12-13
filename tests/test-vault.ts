@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import { scanVault } from '../src/scanner.js';
-import type { ScanResult } from '../src/types.js';
+import { scanVault } from '../src/adapters/scanner.js';
+import type { ScanResult } from '../src/core/types.js';
 
 /** Empty scan result for unit tests that only need a valid ScanResult shape. */
 export function emptyScanResult(): ScanResult {
