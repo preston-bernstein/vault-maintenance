@@ -5,7 +5,7 @@
 If you believe you've found a security vulnerability, please report it responsibly:
 
 1. **Do not** open a public issue.
-2. Open a **private security advisory** on GitHub: go to the repo → Security → Advisories → "Report a vulnerability", or email the maintainer if you have that contact.
+2. Open a **private security advisory** on GitHub: https://github.com/preston-bernstein/vault-maintenance/security/advisories/new
 3. Include steps to reproduce and impact. We'll respond as soon as we can.
 
 ## Safe usage
