@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Retired: the job runs as a Kubernetes CronJob in home-infra now. Kept for history; do not run it.
 # Builds the image on the core VM from committed source and installs the units.
 # Usage: SSH_HOST=<host> ./deploy/core/deploy.sh
 set -euo pipefail

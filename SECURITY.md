@@ -13,5 +13,5 @@ If you believe you've found a security vulnerability, please report it responsib
 - **Do not commit** `vault-maintenance.config.json` (or any config file) if it contains:
   - Your real vault path (can reveal directory layout)
   - API keys or secrets
-- Use a **local config** (e.g. `vault-maintenance.config.local.json`) or **environment variables** for `ANTHROPIC_API_KEY` and keep that file out of version control (add it to `.gitignore` if needed).
-- The CLI only **reads** your vault and **writes** the report file; it does not modify your notes. Reports are written under the path you set in `reportFolder`.
+- Use a **local config** (e.g. `vault-maintenance.config.local.json`) or **environment variables** for `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` and keep that file out of version control (add it to `.gitignore` if needed).
+- The CLI only **reads** your vault and **writes** the report file; it does not modify your notes. Reports are written under the path you set in `reportFolder`. If you set `logDir` or `--log-dir`, it also appends run logs there. With AI on, note text goes to the provider you pick. The production CronJob keeps AI off and allows no outbound traffic except the build step.

@@ -1,5 +1,7 @@
 # FileBot CLI analysis and application to vault-maintenance
 
+This is a design note from when the phase flags were added. The flags it lists match `src/cli.ts`.
+
 This document summarizes how [FileBot](https://www.filebot.net/cli.html) structures its CLI (modes, flags, output, dry run) and how we can align vault-maintenance with those patterns.
 
 ## How FileBot does it
@@ -125,7 +127,7 @@ Recommendation: **keep `--dry-run`** for simplicity. We only have one phase that
 
 - **Scan / analyze as last phase**: `--output <file>` writes that phase’s JSON.  
 - **Report as last phase**: report is written to vault (or stdout with `--dry-run`); no `--output` for report.  
-Document this in the same way FileBot documents `--output` per mode (see README/CLAUDE).
+Document this in the same way FileBot documents `--output` per mode (see the README).
 
 ### 5. Keep `--input` for phased handoff
 
@@ -160,7 +162,7 @@ The main architectural idea to carry over: **mode/phase flags are additive and s
 The following alignments are in place:
 
 1. **`--scan` alias** — `--scan` is supported as a short form of `--scan-only` (read phase). CLI normalizes to `scanOnly`; pipeline accepts both `scanOnly` and `scan` in options.
-2. **Contextual `--output`** — Documented in README and CLAUDE: `--output` is used only when the last phase is scan or analyze; when the last phase is report, output goes to the vault or stdout with `--dry-run`, and `--output` is ignored. Tests assert that with report as last phase and `--output` set, the report is on stdout and the output file is not created.
+2. **Contextual `--output`** — Documented in the README: `--output` is used only when the last phase is scan or analyze; when the last phase is report, output goes to the vault or stdout with `--dry-run`, and `--output` is ignored. Tests assert that with report as last phase and `--output` set, the report is on stdout and the output file is not created.
 3. **`--dry-run`** — Documented as applying to the report phase (print to stdout, don’t write file); note added that a future enact phase may support its own dry-run.
-4. **Stacking** — README and CLAUDE describe phase flags as stackable and that output = last phase’s result; README references this doc for the FileBot-style design.
+4. **Stacking** — the README describes phase flags as stackable, with the output coming from the last phase.
 5. **Tests** — Phase tests cover: `--scan-only` and `--scan` (alias), `--analyze --input`, `--report --input`, stacked `--scan-only --analyze`, contextual `--output` (ignored when report last), and full pipeline with no phase flags.

@@ -14,4 +14,4 @@ Brief description of the change.
 - [ ] Tests pass: `npm run test`
 - [ ] Lint passes: `npm run lint`
 - [ ] Format check passes: `npm run format:check` (or run `npm run format` before pushing)
-- [ ] CLAUDE.md updated if you changed architecture, commands, or conventions
+- [ ] README and AGENTS.md updated if you changed architecture, commands, or conventions
