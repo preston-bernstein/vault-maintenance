@@ -1,16 +1,10 @@
 /**
  * Report generation and writing. generateReport() composes sections (see reporter/sections.ts)
- * into one markdown string; writeReport() writes it to the vault with a date-based filename.
+ * into one markdown string. Writing it to the vault is adapters/report-writer.ts.
  */
 
-import { join } from 'node:path';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import { indexReportHasIssues } from './index-checker.js';
-import {
-  formatError,
-  isValidDate,
-  toISODateString,
-} from './formatting/format.js';
+import { isValidDate, toISODateString } from './formatting/format.js';
 import {
   pushHeaderSection,
   pushBrokenLinksSection,
@@ -47,42 +41,6 @@ export function generateReport(data: ReportData): string {
   pushSummarySection(lines, data, reportsWithIssues.length);
 
   return lines.join('\n');
-}
-
-/**
- * Write the report to the vault. Returns the written file path.
- * Handles same-day counter suffix (-2, -3, etc.).
- */
-export async function writeReport(
-  report: string,
-  vaultPath: string,
-  reportFolder: string,
-  timestamp: Date,
-): Promise<string> {
-  const reportDir = join(vaultPath, reportFolder);
-  await mkdir(reportDir, { recursive: true });
-
-  const dateStr = toISODateString(timestamp);
-  let filename = `${dateStr}.md`;
-
-  const existing = await readdir(reportDir).catch((err) => {
-    process.stderr.write(
-      `Failed to read report directory: ${formatError(err)}\n`,
-    );
-    return [];
-  });
-  const sameDayReports = existing.filter(
-    (f) => f.startsWith(dateStr) && f.endsWith('.md'),
-  );
-
-  if (sameDayReports.length > 0) {
-    filename = `${dateStr}-${sameDayReports.length + 1}.md`;
-  }
-
-  const filePath = join(reportDir, filename);
-  await writeFile(filePath, report, 'utf-8');
-
-  return filePath;
 }
 
 function formatTimestamp(date: Date): string {

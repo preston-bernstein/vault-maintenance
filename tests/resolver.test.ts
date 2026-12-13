@@ -5,7 +5,7 @@ import {
   getBrokenLinks,
   getAmbiguousLinks,
   getBrokenAndAmbiguousLinks,
-} from '../src/resolver.js';
+} from '../src/core/resolver.js';
 
 describe('resolveLinks', () => {
   it('resolves simple wiki-links by filename', async () => {

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
+import { scanVault } from '../src/adapters/scanner.js';
 import {
-  scanVault,
   getMarkdownFiles,
   getMarkdownFileCount,
-} from '../src/scanner.js';
+} from '../src/core/scan-index.js';
 import { defaultScanOptions } from './test-vault.js';
 
 describe('scanVault', () => {

@@ -9,8 +9,8 @@ high:
   - "Dockerfile"
   - "SECURITY.md"
   - "vault-maintenance.config.json"
-  - "src/ai-providers/**"            # sends vault text to model providers
+  - "src/adapters/ai-providers/**"            # sends vault text to model providers
 medium:
-  - "src/vault-fs/**"
-  - "src/resolver/**"
+  - "src/adapters/vault-fs/**"
+  - "src/core/resolver/**"
   - "scripts/**"

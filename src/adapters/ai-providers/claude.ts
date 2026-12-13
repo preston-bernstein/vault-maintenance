@@ -2,8 +2,8 @@
  * Claude (Anthropic) provider. Uses dynamic import so the SDK is optional.
  */
 
-import type { AIConfig } from '../types.js';
-import { formatError } from '../formatting/format.js';
+import type { AIConfig } from '../../core/types.js';
+import { formatError } from '../../core/formatting/format.js';
 import { log } from '../logging/logger.js';
 
 export async function completeClaude(

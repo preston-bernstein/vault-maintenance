@@ -3,7 +3,7 @@
  */
 
 import { dirname, relative } from 'node:path';
-import { lastPathSegment } from '../vault-fs/vault-files.js';
+import { lastPathSegment } from '../vault-paths.js';
 import type { IndexReport, VaultFile, WikiLink } from '../types.js';
 
 function targetName(link: WikiLink): string {

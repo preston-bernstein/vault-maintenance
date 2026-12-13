@@ -3,8 +3,7 @@
  * ScanResult uses Map; JSON does not preserve Maps, so we use plain objects for the wire format.
  */
 
-import { readFile, writeFile } from 'node:fs/promises';
-import { isMarkdownFile } from './vault-fs/vault-files.js';
+import { isMarkdownFile } from './vault-paths.js';
 import type { ReportData, ScanResult, VaultFile, WikiLink } from './types.js';
 
 /** JSON-safe shape for ScanResult (Maps as plain objects). */
@@ -72,25 +71,4 @@ export function deserializeReportData(json: string): ReportData {
     ...parsed,
     timestamp: new Date(parsed.timestamp),
   };
-}
-
-export async function readScanResultFromFile(
-  path: string,
-): Promise<ScanResult> {
-  const content = await readFile(path, 'utf-8');
-  return deserializeScanResult(content);
-}
-
-export async function readReportDataFromFile(
-  path: string,
-): Promise<ReportData> {
-  const content = await readFile(path, 'utf-8');
-  return deserializeReportData(content);
-}
-
-export async function writeToFile(
-  path: string,
-  content: string,
-): Promise<void> {
-  await writeFile(path, content, 'utf-8');
 }

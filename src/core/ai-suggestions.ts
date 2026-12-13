@@ -1,19 +1,11 @@
 /**
- * AI-powered suggestions for broken wiki-links. Builds a prompt from broken links
- * and vault file list, calls the configured provider (see ai-providers/), and parses
- * JSON suggestions. No-ops when API key is missing or provider fails.
+ * AI suggestion rules for broken wiki-links: the prompt and the parse of the
+ * model reply. The provider call lives in adapters/ai-suggester.ts.
  */
 
-import { stripMdExtension } from './vault-fs/vault-files.js';
+import { stripMdExtension } from './vault-paths.js';
 import { formatError } from './formatting/format.js';
-import { log, isLogging, writeLogLine } from './logging/logger.js';
-import { getApiKey, complete, PROVIDER_ENV } from './ai-providers/index.js';
-import type {
-  AIConfig,
-  AISuggestion,
-  LinkResolution,
-  ScanResult,
-} from './types.js';
+import type { AISuggestion, LinkResolution, ScanResult } from './types.js';
 
 /** Minimum confidence (0–1) to include a suggestion in the report. */
 const MIN_CONFIDENCE = 0.5;
@@ -50,51 +42,23 @@ function buildPrompt(brokenList: string, fileList: string): string {
   );
 }
 
-/**
- * Use an AI provider to suggest likely targets for broken wiki-links.
- * Only runs when AI is enabled and the provider's API key is available.
- * Gracefully returns empty array on any failure.
- */
-export async function suggestFixes(
+/** The prompt for the broken links, with the vault file list for context. */
+export function buildSuggestionPrompt(
   brokenLinks: LinkResolution[],
   scan: ScanResult,
-  config: AIConfig,
-  verbose = false,
-): Promise<AISuggestion[]> {
-  const apiKey = getApiKey(config.provider);
-  const envVar = PROVIDER_ENV[config.provider];
-  if (!apiKey) {
-    const msg = `AI suggestions skipped: ${envVar} not set\n`;
-    process.stderr.write(msg);
-    if (isLogging()) await writeLogLine(msg);
-    return [];
-  }
-
-  if (brokenLinks.length === 0) return [];
-
-  try {
-    const mdFiles = scan.mdFiles;
-    const fileList = mdFiles
-      .map((f) => stripMdExtension(f.relativePath))
-      .join('\n');
-    const brokenList = brokenLinks
-      .slice(0, config.maxSuggestions)
-      .map(
-        (r) =>
-          `- "${r.link.target}" in file "${r.link.sourceFile}" (line ${r.link.line})`,
-      )
-      .join('\n');
-    const prompt = buildPrompt(brokenList, fileList);
-
-    const text = await complete(prompt, config, verbose);
-    if (text === null) return [];
-    return parseSuggestions(text, brokenLinks, verbose);
-  } catch (err) {
-    const msg = `AI suggestions failed: ${formatError(err)}\n`;
-    process.stderr.write(msg);
-    if (isLogging()) await writeLogLine(msg);
-    return [];
-  }
+  maxSuggestions: number,
+): string {
+  const fileList = scan.mdFiles
+    .map((f) => stripMdExtension(f.relativePath))
+    .join('\n');
+  const brokenList = brokenLinks
+    .slice(0, maxSuggestions)
+    .map(
+      (r) =>
+        `- "${r.link.target}" in file "${r.link.sourceFile}" (line ${r.link.line})`,
+    )
+    .join('\n');
+  return buildPrompt(brokenList, fileList);
 }
 
 interface RawSuggestion {
@@ -116,11 +80,15 @@ function isValidRawSuggestion(value: unknown): value is RawSuggestion {
   );
 }
 
-/** Exported for unit tests. */
+/**
+ * Parse the model reply into suggestions. A reply that is not valid JSON yields
+ * no suggestions; `onParseFailure` receives the message so the caller decides
+ * where it goes (this module does no I/O).
+ */
 export function parseSuggestions(
   text: string,
   brokenLinks: LinkResolution[],
-  verbose = false,
+  onParseFailure: (message: string) => void,
 ): AISuggestion[] {
   try {
     const jsonMatch = text.match(/\[[\s\S]*\]/);
@@ -142,8 +110,7 @@ export function parseSuggestions(
         reasoning: s.reasoning,
       }));
   } catch (err) {
-    void log(
-      verbose,
+    onParseFailure(
       `AI suggestions failed: could not parse AI response as JSON: ${formatError(err)}\n`,
     );
     return [];

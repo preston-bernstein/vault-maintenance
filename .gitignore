@@ -30,3 +30,5 @@ coverage/
 .cursor/
 CLAUDE.md
 docs/POLISH-*.md
+reports/
+.stryker-tmp/

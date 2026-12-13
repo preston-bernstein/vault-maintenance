@@ -59,6 +59,12 @@ jobs:
       - name: Core gate
         run: bash scripts/core-validate.sh
 
+      - name: Install project dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Core logic gate
+        run: bash scripts/core-logic-validate.sh
+
       - name: GitHub Actions gate
         run: bash scripts/gha-validate.sh
 

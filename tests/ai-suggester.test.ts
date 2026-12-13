@@ -1,6 +1,9 @@
 import { describe, it, expect, vi } from 'vitest';
-import { suggestFixes, parseSuggestions } from '../src/ai-suggester.js';
-import type { LinkResolution } from '../src/types.js';
+import {
+  suggestFixes,
+  parseSuggestions,
+} from '../src/adapters/ai-suggester.js';
+import type { LinkResolution } from '../src/core/types.js';
 import { emptyScanResult, defaultAIConfig } from './test-vault.js';
 
 vi.mock('@anthropic-ai/sdk', () => ({

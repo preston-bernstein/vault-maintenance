@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { scanTestVault } from './test-vault.js';
-import { checkIndexes, indexReportHasIssues } from '../src/index-checker.js';
-import type { IndexReport, VaultFile, WikiLink } from '../src/types.js';
+import {
+  checkIndexes,
+  indexReportHasIssues,
+} from '../src/core/index-checker.js';
+import type { IndexReport, VaultFile, WikiLink } from '../src/core/types.js';
 
 async function findFolderCReport(): Promise<IndexReport> {
   const scan = await scanTestVault();

@@ -5,6 +5,7 @@ last-reviewed: 2026-12-13
 ## Commands
 
 - The one gate: `bash scripts/core-validate.sh` (file size, names, complexity, function length, parameters, nesting, duplication). Run it before you say a task is done.
+- The dependency gate: `bash scripts/core-logic-validate.sh`. Core is `src/core` (pure logic, imports no I/O). Edges are `src/adapters`, `src/run-pipeline.ts` and `src/cli.ts`. Dependencies point from edge to core, never back. Contract: `.dependency-cruiser.cjs`.
 - The workflow gate: `bash scripts/gha-validate.sh` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/writing-validate.sh` (vale, on files changed against main).
 - The JavaScript gate: `bash scripts/js-validate.sh` (package check, eslint, tests).
