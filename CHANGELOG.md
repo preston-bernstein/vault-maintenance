@@ -9,12 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The core VM spec folder under `docs/`. The job now runs as a Kubernetes CronJob in `home-infra`.
+- The core VM spec folder under `docs/`. The job now runs as a scheduled container job.
+- `deploy/core/` (the retired core VM deploy) and its tests. Deployment details are kept outside this repo.
 
 ### Changed
 
 - The `Dockerfile` moved to the repo root and `.dockerignore` was added. The image runs as `1000:1000`.
-- `deploy/core/` is retired. The README says so.
 
 ### Added
 

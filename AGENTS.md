@@ -44,9 +44,8 @@ last-reviewed: 2026-12-13
 
 ## How it runs
 
-- Production is a Kubernetes CronJob in `home-infra` (file kubernetes/apps/vault-maintenance/cronjob.yaml). It builds a pinned commit of this repo. After a merge here, the pin there must move.
-- The root `Dockerfile` is not used by the CronJob. Only the retired `deploy/core/deploy.sh` builds it.
-- `deploy/core/` is the retired core VM deploy. Do not run it.
+- Production is a scheduled container job. Its manifests are kept outside this repo. It builds a pinned commit of this repo. After a merge here, the pin there must move.
+- The root `Dockerfile` is not used by that job.
 
 ## Traps
 
