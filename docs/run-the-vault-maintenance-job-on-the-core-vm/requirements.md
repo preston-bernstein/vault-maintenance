@@ -9,10 +9,10 @@ The vault maintenance job scans the Obsidian vault for link problems and writes 
 - Developers of vault-maintenance. They keep the deploy files and the guard test correct.
 
 ## Functional requirements
-R1. The system shall provide a Dockerfile at deploy/core/Dockerfile that uses multi-stage builds with node:22-bookworm-slim as the base image.
+R1. The system shall provide a Dockerfile at Dockerfile that uses multi-stage builds with node:22-bookworm-slim as the base image.
 R2. The system shall run npm ci and npm run build in the build stage of the Dockerfile.
 R3. The system shall install production dependencies only in the final stage of the Dockerfile.
-R4. The system shall set USER node in the final stage of the Dockerfile.
+R4. The system shall set USER 1000:1000 in the final stage of the Dockerfile.
 R5. The system shall set the image entrypoint to node dist/cli.js.
 R6. The system shall provide deploy/core/config.json with vaultPath /vault.
 R7. The system shall list these excludePatterns in config.json: .obsidian/**, .claude/**, .DS_Store, and "Vault Reports/**".
@@ -65,7 +65,7 @@ R30. The work shall land as exactly one step that adds the deploy/core files and
 - Audit, safety-net, verification-only, or documentation-only steps.
 
 ## Acceptance criteria
-1. deploy/core/Dockerfile exists, uses node:22-bookworm-slim, has more than one stage, and ends with USER node and an entrypoint of node dist/cli.js.
+1. Dockerfile exists, uses node:22-bookworm-slim, has more than one stage, and ends with USER 1000:1000 and an entrypoint of node dist/cli.js.
 2. The final Dockerfile stage installs production dependencies only.
 3. deploy/core/config.json parses as JSON and holds the exact values in R6 to R10.
 4. vault-maintenance.service contains Type=oneshot, RequiresMountsFor=/mnt/nas/obsidian-vault, and SuccessExitStatus=1.

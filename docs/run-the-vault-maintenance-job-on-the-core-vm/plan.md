@@ -44,7 +44,7 @@ No data model changes.
 - Test failures: a missing file throws on read. A missing string fails an assertion that names the string.
 
 ## Integration points
-- `deploy/core/Dockerfile` - build stage runs `npm ci` and `npm run build`. The final stage runs on `node:22-bookworm-slim`, installs production dependencies only, copies `dist/`, sets `USER node`, and sets the entrypoint.
+- `Dockerfile` - build stage runs `npm ci` and `npm run build`. The final stage runs on `node:22-bookworm-slim`, installs production dependencies only, copies `dist/`, sets `USER 1000:1000`, and sets the entrypoint.
 - `deploy/core/config.json` - vaultPath `/vault`, the four exclude patterns, reportFolder `Vault Reports`, indexCheckDepth 2, ai.enabled false.
 - `deploy/core/vault-maintenance.service` - oneshot unit with `RequiresMountsFor`, `SuccessExitStatus=1`, and the hardened `docker run`.
 - `deploy/core/vault-maintenance.timer` - `OnCalendar=*-*-* 06:00:00` and `Persistent=true`.
