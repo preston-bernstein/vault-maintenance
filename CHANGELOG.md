@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The core VM spec folder under `docs/`. The job now runs as a Kubernetes CronJob in `home-infra`.
+
+### Changed
+
+- The `Dockerfile` moved to the repo root and `.dockerignore` was added. The image runs as `1000:1000`.
+- `deploy/core/` is retired. The README says so.
+
 ### Added
 
 - Multi-provider AI support: Claude and OpenAI (`--provider claude|openai`, `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`)

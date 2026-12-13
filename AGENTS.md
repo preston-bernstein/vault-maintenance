@@ -40,6 +40,12 @@
 - Read `process.env` once at startup. Install from the lockfile with `npm ci`.
 - Tests run with `npm test` (Vitest). A behavior change ships with a test that fails without it.
 
+## How it runs
+
+- Production is a Kubernetes CronJob in `home-infra` (`kubernetes/apps/vault-maintenance/cronjob.yaml`). It builds a pinned commit of this repo. After a merge here, the pin there must move.
+- The root `Dockerfile` is not used by the CronJob. Only the retired `deploy/core/deploy.sh` builds it.
+- `deploy/core/` is the retired core VM deploy. Do not run it.
+
 ## Traps
 
 - The files `scripts/*-validate.sh`, `scripts/core-*.py`, `scripts/workflow-check.py`, `scripts/package-check.mjs`, `scripts/writing-validate.sh`, `scripts/vale-central.ini` and `scripts/styles` come from the packs. Do not edit them. Fix the code instead.
