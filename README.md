@@ -70,24 +70,18 @@ Without `--input`, a phase runs its earlier phases in memory. Without `--output`
 | `--log-dir <path>` | Log to this directory. Overrides `logDir`. |
 | `--apply` | Reserved. It exits with an error today. |
 
-## Where it runs today
+## Where it runs
 
-It runs daily at 06:00 America/New_York as a Kubernetes CronJob in the `home-infra` repo (`kubernetes/apps/vault-maintenance/cronjob.yaml`).
+It runs daily as a scheduled container job. The job manifests are kept outside this repo.
 
-- An init container downloads a pinned commit of this repo from `codeload.github.com`, then runs `npm ci` and `npm run build`.
-- The report container runs `node dist/cli.js --config /config/config.json` as user 1000:1000 on `node:22-bookworm-slim`.
-- The config comes from a ConfigMap: vault at `/vault`, report folder `Vault Reports`, AI off.
-- The notes share (NFS) is mounted read-only at `/vault`. Only `/vault/Vault Reports` is writable.
-- A network policy allows DNS, `codeload.github.com` and `registry.npmjs.org`. Nothing else goes out.
+- A setup step downloads a pinned commit of this repo, then runs `npm ci` and `npm run build`.
+- The report step runs `node dist/cli.js --config /config/config.json` as user 1000:1000 on `node:22-bookworm-slim`.
+- The config sets the vault at `/vault`, the report folder `Vault Reports`, and AI off.
+- The notes are mounted read-only at `/vault`. Only `/vault/Vault Reports` is writable.
+- Network egress is limited to DNS, `codeload.github.com` and `registry.npmjs.org`.
 - Exit code `1` (findings) counts as success. Exit code `2` fails the job.
 
-To ship a code change, merge it here, then update the pinned commit in `home-infra`. The CronJob does not use the `Dockerfile` in this repo.
-
-Check a run with `kubectl -n vault-maintenance get jobs` and `kubectl -n vault-maintenance logs job/<name> -c report`.
-
-## Retired: the core VM deploy
-
-`deploy/core/` (a systemd timer, a Docker `run` unit and `deploy.sh`) ran the job on the core VM before the Kubernetes move. The CronJob replaced it. Do not run `deploy.sh`. The files stay for history, and `tests/deploy-core.test.ts` and `tests/deploy.bats` still guard them. The root `Dockerfile` builds the same image that `deploy.sh` used.
+To ship a code change, merge it here, then update the pinned commit in the job manifest. The job does not use the `Dockerfile` in this repo.
 
 ## Run it daily on macOS
 
@@ -114,7 +108,6 @@ Code layout:
 - `src/ai-suggester.ts` and `src/ai-providers/`: AI prompts and the Claude and OpenAI calls.
 - `src/reporter/`: builds and writes the report.
 - `src/config.ts`: loads the config.
-- `deploy/core/`: the retired core VM deploy.
 - `scripts/`: gate scripts from the stack packs, and `setup-launchd.ts`.
 
 The gates and rules for contributors are in [AGENTS.md](AGENTS.md).
