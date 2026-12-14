@@ -36,9 +36,10 @@ Respond with valid JSON only. Format:
 If no good match exists for a link, omit it from the array. Only suggest matches with confidence >= ${MIN_CONFIDENCE}.`;
 
 function buildPrompt(brokenList: string, fileList: string): string {
-  return PROMPT_TEMPLATE.replace('{{brokenList}}', brokenList).replace(
+  // Replacer functions, so "$&" or "$'" in a link target or file name stays literal.
+  return PROMPT_TEMPLATE.replace('{{brokenList}}', () => brokenList).replace(
     '{{fileList}}',
-    fileList,
+    () => fileList,
   );
 }
 
