@@ -5,7 +5,6 @@ high:
   - ".githooks/**"
   - ".npmrc"
   - "ci-tools/**"                    # pinned CI tool installs
-  - "deploy/**"                      # unit and deploy script for the host
   - "Dockerfile"
   - "SECURITY.md"
   - "vault-maintenance.config.json"
