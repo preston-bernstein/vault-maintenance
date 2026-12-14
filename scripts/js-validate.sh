@@ -3,7 +3,9 @@
 #
 #   js-validate.sh [ROOT]
 #
-# Order: package-check.mjs (package.json, lockfile, release age) -> eslint . -> knip (dead code) -> npm test.
+# Order: test-strength static (shuffled tests, property tests) -> package-check.mjs (package.json, lockfile, release age)
+# -> eslint . -> knip (dead code) -> npm test -> test-strength coverage (changed lines).
+# Copy test-strength-check.py next to this script. The test command must write coverage/coverage-final.json.
 # Copy package-check.mjs to scripts/ in the project. Tools are the project's own (node_modules/.bin).
 # Every tool is checked before any step runs. A missing tool fails the gate with exit 127. Nothing is skipped.
 set -euo pipefail
@@ -11,8 +13,10 @@ set -euo pipefail
 # and write into this repo instead, so drop git's repo-local variables before any tool runs.
 while IFS= read -r v; do unset "$v"; done < <(git rev-parse --local-env-vars 2>/dev/null || true)
 
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="${1:-.}"
 cd "$ROOT"
+strength() { python3 -I "$HERE/test-strength-check.py" js "$1" .; }
 
 fail() {
   echo "js-validate: $*" >&2
@@ -29,12 +33,17 @@ fi
 
 need_cmd node
 need_cmd npm
+need_cmd python3
+[ -f "$HERE/test-strength-check.py" ] || fail "test-strength-check.py is missing next to this script (copy it from the pack templates)" 2
 need_bin eslint
 need_bin knip
 [ -f scripts/package-check.mjs ] || fail "scripts/package-check.mjs is missing (copy it from the pack templates)" 2
 
+strength static
 node scripts/package-check.mjs .
 "$BIN/eslint" .
 "$BIN/knip" --no-progress
+strength reset
 npm test
+strength coverage
 echo "js-validate: all checks passed"

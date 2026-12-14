@@ -23,6 +23,7 @@ jobs:
     uses: preston-bernstein/ci-workflows/.github/workflows/node.yml@980585f4e9c3c1ef982cb934e153f925121fe0c0 # v1
     with:
       node-versions: '["22"]'
+      fetch-depth: 0 # the test-strength step diffs against origin/main
       format-check: npm run format:check
       build: npm run build
       checks: |
