@@ -15,7 +15,7 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
-    directory: /ci-tools
+    directory: /.ci
     schedule:
       interval: weekly
     cooldown:
@@ -24,7 +24,7 @@ updates:
     open-pull-requests-limit: 0
     commit-message:
       prefix: "chore(deps)"
-    directory: /ci-tools
+    directory: /.ci
     schedule:
       interval: weekly
     cooldown:
