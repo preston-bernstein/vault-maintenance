@@ -2,8 +2,13 @@
   "name": "gate-tools",
   "private": true,
   "version": "0.0.0",
-  "description": "Pinned tools for the core duplication gate",
+  "description": "Pinned tools for the core duplication and git-workflow gates",
   "type": "module",
-  "engines": { "node": ">=22" },
-  "dependencies": { "jscpd": "5.4.2" }
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@commitlint/cli": "21.3.0",
+    "jscpd": "5.4.2"
+  }
 }
