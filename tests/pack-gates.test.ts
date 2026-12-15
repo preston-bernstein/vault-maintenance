@@ -49,6 +49,13 @@ describe('gate steps', () => {
     }
   }
 
+  // The pack's obs-check.py imports yaml, so the gate venv must carry a hash-pinned PyYAML.
+  it('ci-tools/requirements.txt pins PyYAML with a hash', () => {
+    expect(read('ci-tools/requirements.txt')).toMatch(
+      /^pyyaml==\S+ --hash=sha256:[0-9a-f]{64}/im,
+    );
+  });
+
   // Needs the agent-config checkout, so it runs on the dev machine and not on the CI runner.
   it.skipIf(!existsSync(preflight))(
     'covers every pack that preflight says the repo uses',
