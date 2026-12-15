@@ -7,6 +7,8 @@ import { join } from "node:path"
 
 const root = process.argv[2] ?? "."
 const problems = []
+// One finding line for an agent: `<rule-id> <path> <what>; fix: <hint>`.
+const finding = (rule, where, what, hint) => problems.push(`${rule} ${where} ${what}; fix: ${hint}`)
 const read = (name) => (existsSync(join(root, name)) ? readFileSync(join(root, name), "utf8") : null)
 
 const raw = read("package.json")
@@ -18,39 +20,39 @@ let pkg
 try {
   pkg = JSON.parse(raw)
 } catch (err) {
-  console.log(`package.json is not valid JSON: ${err.message}`)
+  console.log(`js-package-hygiene package.json is not valid JSON (${err.message.replaceAll(";", ",")}); fix: repair the JSON syntax`)
   process.exit(1)
 }
 
-if (pkg.type !== "module" && pkg.type !== "commonjs") problems.push('package.json needs an explicit "type" ("module" for new code)')
-if (!pkg.engines?.node) problems.push("package.json needs engines.node (pin the Node line the project runs on)")
+if (pkg.type !== "module" && pkg.type !== "commonjs") finding("js-package-hygiene", "package.json", 'needs an explicit "type"', 'set "type": "module" for new code')
+if (!pkg.engines?.node) finding("js-node-version", "package.json", "needs engines.node", "pin the Node line the project runs on")
 
 const sections = ["dependencies", "devDependencies", "optionalDependencies"]
 for (const section of sections) {
   for (const [name, spec] of Object.entries(pkg[section] ?? {})) {
     const s = String(spec).trim()
-    if (s === "*" || s === "" || s === "latest" || s === "x") problems.push(`${section}.${name} is unpinned ("${s}"); use a version range`)
+    if (s === "*" || s === "" || s === "latest" || s === "x") finding("js-package-hygiene", "package.json", `${section}.${name} is unpinned ("${s}")`, "use a version range")
     else if (/^(git[+:]|github:|gitlab:|bitbucket:|https?:|file:|link:)/.test(s) || /^[\w.-]+\/[\w.-]+(#.*)?$/.test(s)) {
-      problems.push(`${section}.${name} is a git, URL or path dependency ("${s}"); npm 12 blocks these by default`)
+      finding("js-package-hygiene", "package.json", `${section}.${name} is a git, URL or path dependency ("${s}")`, "publish it to the registry; npm 12 blocks these by default")
     }
   }
 }
 
 for (const hook of ["preinstall", "install", "postinstall"]) {
-  if (pkg.scripts?.[hook]) problems.push(`scripts.${hook} runs on every install of this package; remove it or move it to an explicit script`)
+  if (pkg.scripts?.[hook]) finding("js-supply-chain", "package.json", `scripts.${hook} runs on every install of this package`, "remove it or move it to an explicit script")
 }
 
 const lockfiles = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "bun.lockb"].filter((f) => existsSync(join(root, f)))
-if (lockfiles.length === 0) problems.push("no lockfile committed (package-lock.json, pnpm-lock.yaml or yarn.lock)")
-if (lockfiles.length > 1) problems.push(`more than one lockfile (${lockfiles.join(", ")}); keep one lockfile for one package manager`)
+if (lockfiles.length === 0) finding("js-lockfile", "package.json", "no lockfile committed", "commit package-lock.json, pnpm-lock.yaml or yarn.lock")
+if (lockfiles.length > 1) finding("js-lockfile", "package.json", `more than one lockfile (${lockfiles.join(", ")})`, "keep one lockfile for one package manager")
 
 const legacy = readdirSync(root).filter((f) => f.startsWith(".eslintrc"))
-if (legacy.length) problems.push(`legacy ESLint config ${legacy.join(", ")} (ESLint 10 ignores eslintrc; use eslint.config.mjs)`)
+if (legacy.length) finding("js-eslint-flat", legacy[0], `legacy ESLint config ${legacy.join(", ")} (ESLint 10 ignores eslintrc)`, "move the rules to eslint.config.mjs and delete the file")
 
 const npmrc = read(".npmrc") ?? ""
 const workspace = read("pnpm-workspace.yaml") ?? ""
 const hasReleaseAge = /^\s*min-release-age\s*=\s*[1-9]/m.test(npmrc) || /^\s*minimumReleaseAge\s*:\s*[1-9]/m.test(workspace)
-if (!hasReleaseAge) problems.push("no release age set: add min-release-age to .npmrc (npm) or minimumReleaseAge to pnpm-workspace.yaml (pnpm)")
+if (!hasReleaseAge) finding("js-supply-chain", ".npmrc", "no release age set", "add min-release-age to .npmrc (npm) or minimumReleaseAge to pnpm-workspace.yaml (pnpm)")
 
 if (problems.length) {
   for (const p of problems) console.log(p)

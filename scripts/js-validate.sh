@@ -22,6 +22,20 @@ fail() {
   echo "js-validate: $*" >&2
   exit "${2:-1}"
 }
+# A finding line for an agent: <rule-id> <path>[:line] <what>; fix: <hint>.
+finding() { printf '%s %s %s; fix: %s\n' "$1" "$2" "$3" "$4" >&2; }
+# step TIER RULE HINT CMD...: run CMD unless GATE_TIER (hook, ci or nightly; default ci) is below TIER. When CMD fails, add a
+# finding line after the tool's own output and keep its exit code.
+step() {
+  local tier="$1" rule="$2" hint="$3" code
+  shift 3
+  case "${GATE_TIER:-ci}:$tier" in hook:ci | hook:nightly | ci:nightly) return 0 ;; esac
+  "$@" || {
+    code=$?
+    finding "$rule" . "$1${2:+ $2} failed (its output is above)" "$hint"
+    exit "$code"
+  }
+}
 BIN="$PWD/node_modules/.bin"
 need_bin() { [ -x "$BIN/$1" ] || fail "missing tool: $1 in node_modules/.bin (install dependencies first; the gate never skips a step)" 127; }
 need_cmd() { command -v "$1" >/dev/null 2>&1 || fail "missing tool: $1 (the gate never skips a step)" 127; }
@@ -41,9 +55,9 @@ need_bin knip
 
 strength static
 node scripts/package-check.mjs .
-"$BIN/eslint" .
-"$BIN/knip" --no-progress
+step ci js-eslint-flat "fix each ESLint finding above; never disable a rule to pass" "$BIN/eslint" .
+step ci js-dead-code "delete the unused file, export or dependency that knip lists above" "$BIN/knip" --no-progress
 strength reset
-npm test
+step ci js-one-gate-command "make the failing test above pass" npm test
 strength coverage
 echo "js-validate: all checks passed"
