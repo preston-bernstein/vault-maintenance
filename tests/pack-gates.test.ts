@@ -19,7 +19,8 @@ const PACK_SCRIPTS: Record<string, string[]> = {
   'supply-chain': ['supply-chain-validate.sh'],
   writing: ['writing-validate.sh'],
   docker: ['docker-validate.sh'],
-  logging: ['logging-check.py', 'obs-check.py'],
+  // The pack's obs-check.py holds a private registry name, so it cannot sit in this public repo.
+  logging: ['logging-check.py'],
   shell: ['shell-validate.sh'],
   'github-actions': ['gha-validate.sh'],
   'javascript-node': ['js-validate.sh'],
@@ -27,7 +28,7 @@ const PACK_SCRIPTS: Record<string, string[]> = {
 };
 
 // Packs whose step lands in a later PR (small-batch rule). Each PR removes one entry.
-const NOT_WIRED = ['logging', 'shell'];
+const NOT_WIRED = ['shell'];
 
 const preflight = resolve(
   homedir(),
