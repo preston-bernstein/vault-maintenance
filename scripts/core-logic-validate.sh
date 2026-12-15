@@ -11,7 +11,8 @@
 #   Go      .go-arch-lint.yml                       go-arch-lint  (templates/go-arch-lint.core.yml), plus depguard
 #           through golangci-lint when the golangci config names it (templates/golangci-depguard.core.yml)
 # Waive a project in ROOT/.core-logic-allow: `<project-dir> # <reason>` (`.` is the root). The file may only shrink.
-# Exit codes: 0 pass, 1 findings, 2 not set up (not a git repo, or no project of these languages), 127 a tool is missing.
+# Exit codes: 0 pass, 1 findings, 2 not set up (not a git repo, or no project of these languages), 127 a tool is missing
+# (for TS/JS, depcruise and, with a tsconfig.json, typescript 6.x: each project needs its own, `npm i -D dependency-cruiser typescript@6`).
 # Nothing is skipped: every tool a contract needs is checked before any step runs.
 set -euo pipefail
 
@@ -24,8 +25,9 @@ fail() {
   exit "${2:-1}"
 }
 
+# finding RULE WHERE WHAT HINT: one finding line for an agent, `<rule-id> <path> <what>; fix: <hint>`.
 finding() {
-  echo "core-logic: $*" >&2
+  printf '%s %s %s; fix: %s\n' "$1" "$2" "$3" "$4" >&2
   STATUS=1
 }
 
@@ -46,6 +48,16 @@ tool_for() { # DIR TOOL
     fi
   done
   command -v "$tool" 2>/dev/null || true
+}
+
+has_package() { # DIR NAME -> 0 when DIR/node_modules/NAME, or one in a parent folder (a hoisted install), exists
+  local folder
+  folder="$(cd "$1" && pwd)"
+  while :; do
+    [ -f "$folder/node_modules/$2/package.json" ] && return 0
+    [ "$folder" = "/" ] && return 1
+    folder="$(dirname "$folder")"
+  done
 }
 
 first_file() { # DIR NAME... -> the first name that exists in DIR
@@ -71,7 +83,8 @@ check_waiver_file() {
   [ -f "$ROOT/.core-logic-allow" ] || return 0
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in "" | "#"*) continue ;; esac
-    [[ "$line" =~ ^[^[:space:]]+[[:space:]]+#[[:space:]]*[^[:space:]] ]] || finding ".core-logic-allow: a waiver needs a reason, one per line: <dir> # <reason> (got: $line)"
+    [[ "$line" =~ ^[^[:space:]]+[[:space:]]+#[[:space:]]*[^[:space:]] ]] \
+      || finding cl-deps-inward .core-logic-allow "a waiver has no reason (got: ${line%% *})" "write one waiver per line: <dir> # <reason>"
   done <"$ROOT/.core-logic-allow"
 }
 
@@ -83,7 +96,7 @@ project_dirs() { # MANIFEST -> each directory, relative to ROOT, that tracks tha
 }
 
 no_contract() { # DIR TEMPLATE
-  finding "no dependency contract — copy templates/$2 and name your core and edge modules (project: $1)"
+  finding cl-deps-inward "$1" "no dependency contract" "copy templates/$2 and name your core and edge modules"
 }
 
 # ---- TypeScript and JavaScript
@@ -95,7 +108,10 @@ plan_js() {
     no_contract "$dir" dependency-cruiser.core.cjs
     return 0
   fi
-  [ -n "$(tool_for "$ROOT/$dir" depcruise)" ] || fail "missing tool: depcruise for $dir (npm i -D dependency-cruiser; the gate never skips a step)" 127
+  [ -n "$(tool_for "$ROOT/$dir" depcruise)" ] || fail "missing tool: depcruise for $dir. Each project needs its own: cd $dir && npm i -D dependency-cruiser typescript@6 (the gate looks in $dir/node_modules/.bin, then PATH; it never skips a step)" 127
+  if [ -f "$ROOT/$dir/tsconfig.json" ] && ! has_package "$ROOT/$dir" typescript; then
+    fail "missing tool: typescript for $dir (depcruise cannot read TypeScript without it). Each project needs its own: cd $dir && npm i -D typescript@6 (the gate looks in $dir/node_modules, then each parent folder's; it never skips a step)" 127
+  fi
   RUNS+=("js:$dir:$cfg")
 }
 
@@ -108,13 +124,13 @@ run_js() { # DIR CFG
   fi
   out="$(cd "$ROOT/$dir" && "$bin" --config "$cfg" "$src" 2>&1)" || code=$?
   if [ "$code" -ne 0 ]; then
-    finding "$dir: depcruise found dependency violations"
     echo "$out" >&2
-  elif echo "$out" | grep -q 'missing-tsc-transpiler'; then
-    finding "$dir: depcruise cannot read TypeScript here (install typescript 6.x in the project), so it checked nothing"
+    finding cl-deps-inward "$dir" "depcruise found dependency violations" "fix each violation above; its rule name says which (no-io, inward, cycles, independence)"
+  elif grep -q 'missing-tsc-transpiler' <<<"$out"; then
     echo "$out" >&2
-  elif echo "$out" | grep -Eq '\(0 modules'; then
-    finding "$dir: depcruise cruised 0 modules under '$src' (set CORE_LOGIC_SRC to your source folder)"
+    finding cl-deps-inward "$dir" "depcruise cannot read TypeScript here, so it checked nothing" "install typescript 6.x in the project"
+  elif grep -Eq '\(0 modules' <<<"$out"; then
+    finding cl-deps-inward "$dir" "depcruise cruised 0 modules under '$src'" "set CORE_LOGIC_SRC to your source folder"
   fi
 }
 
@@ -134,7 +150,7 @@ plan_py() {
     return 0
   fi
   if grep -q 'your_pkg' "$ROOT/$dir/$cfg"; then
-    finding "$dir/$cfg still names your_pkg — replace it with your package and name your core and edge modules"
+    finding cl-deps-inward "$dir/$cfg" "the contract still names your_pkg" "replace it with your package and name your core and edge modules"
     return 0
   fi
   [ -n "$(tool_for "$ROOT/$dir" lint-imports)" ] || fail "missing tool: lint-imports for $dir (uv add --dev import-linter; the gate never skips a step)" 127
@@ -147,8 +163,8 @@ run_py() { # DIR CFG
   # A src/ layout is importable without an install; import-linter needs the package on the path.
   out="$(cd "$ROOT/$dir" && PYTHONPATH=".:src${PYTHONPATH:+:$PYTHONPATH}" "$bin" 2>&1)" || code=$?
   if [ "$code" -ne 0 ]; then
-    finding "$dir: import-linter found broken contracts"
     echo "$out" >&2
+    finding cl-deps-inward "$dir" "import-linter found broken contracts" "fix each broken contract above"
   fi
 }
 
@@ -179,22 +195,22 @@ run_go() { # DIR CFG
   local dir="$1" out code=0
   out="$(cd "$ROOT/$dir" && go-arch-lint check --project-path . 2>&1)" || code=$?
   if [ "$code" -ne 0 ]; then
-    finding "$dir: go-arch-lint found dependency violations"
     echo "$out" | plain >&2
+    finding cl-deps-inward "$dir" "go-arch-lint found dependency violations" "fix each violation above"
   fi
   if names_depguard "$dir"; then
     code=0
     out="$(cd "$ROOT/$dir" && golangci-lint run --enable-only depguard ./... 2>&1)" || code=$?
     if [ "$code" -ne 0 ]; then
-      finding "$dir: depguard found a banned import"
       echo "$out" >&2
+      finding cl-core-no-io "$dir" "depguard found a banned import" "remove the import the core must not use"
     fi
   fi
   # cl-no-cycles: the compiler rejects an import cycle, and `go list` reports it without building.
   out="$(cd "$ROOT/$dir" && go list ./... 2>&1 >/dev/null)" || true
-  if echo "$out" | grep -q 'import cycle'; then
-    finding "$dir: import cycle"
+  if grep -q 'import cycle' <<<"$out"; then
     echo "$out" >&2
+    finding cl-no-cycles "$dir" "import cycle" "break the cycle shown above by moving the shared code to a lower layer"
   fi
 }
 
