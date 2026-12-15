@@ -2,7 +2,7 @@
 # Install the pinned gate tools into one folder outside the repo, then print the PATH line to use.
 #   bash scripts/install-gate-tools.sh [DIR]      (default: $HOME/.cache/vault-gate-tools)
 
-# Python tools install from hash-locked ci-tools/requirements.txt. jscpd and commitlint install from ci-tools/package-lock.json (npm ci).
+# Python tools install from hash-locked .ci/requirements.txt. jscpd and commitlint install from .ci/package-lock.json (npm ci).
 # The two binaries (actionlint, vale) must match the SHA-256 below, or the install stops. Linux x86_64 only.
 # To bump a binary, change the version and the hash together, from the release's own checksums file.
 set -euo pipefail
@@ -37,8 +37,8 @@ fetch_binary() { # name url sha256 archive-member
 }
 
 python3 -m venv "$DIR/venv"
-"$DIR/venv/bin/pip" install -q --disable-pip-version-check --require-hashes -r "$ROOT/ci-tools/requirements.txt"
-(cd "$ROOT/ci-tools" && npm ci --ignore-scripts --no-audit --no-fund)
+"$DIR/venv/bin/pip" install -q --disable-pip-version-check --require-hashes -r "$ROOT/.ci/requirements.txt"
+(cd "$ROOT/.ci" && npm ci --ignore-scripts --no-audit --no-fund)
 fetch_binary actionlint \
   "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
   "$ACTIONLINT_SHA256" actionlint
@@ -72,4 +72,4 @@ echo "$SHFMT_SHA256  $DIR/dl/shfmt" | sha256sum -c - >/dev/null || {
 install -m 755 "$DIR/dl/shfmt" "$DIR/bin/shfmt"
 
 echo "Add the tools to PATH:"
-echo "  export PATH=\"$DIR/bin:$DIR/venv/bin:$ROOT/ci-tools/node_modules/.bin:\$PATH\""
+echo "  export PATH=\"$DIR/bin:$DIR/venv/bin:$ROOT/.ci/node_modules/.bin:\$PATH\""
