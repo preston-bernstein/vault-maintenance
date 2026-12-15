@@ -11,6 +11,10 @@ ACTIONLINT_VERSION=1.7.12
 ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 VALE_VERSION=3.27.0
 VALE_SHA256=c80d62f6bce87b81843ac5b512a26e63213927b957adba0a64fc594570da2000
+GITLEAKS_VERSION=8.30.1
+GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+TRIVY_VERSION=0.76.2
+TRIVY_SHA256=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIR="${1:-$HOME/.cache/vault-gate-tools}"
@@ -35,6 +39,12 @@ fetch_binary actionlint \
 fetch_binary vale \
   "https://github.com/errata-ai/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
   "$VALE_SHA256" vale
+fetch_binary gitleaks \
+  "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+  "$GITLEAKS_SHA256" gitleaks
+fetch_binary trivy \
+  "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
+  "$TRIVY_SHA256" trivy
 
 echo "Add the tools to PATH:"
 echo "  export PATH=\"$DIR/bin:$DIR/venv/bin:$ROOT/ci-tools/node_modules/.bin:\$PATH\""

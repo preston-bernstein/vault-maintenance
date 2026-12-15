@@ -80,6 +80,14 @@ jobs:
       - name: Repo governance gate
         run: bash scripts/repo-governance-validate.sh
 
+      - name: Supply chain gate
+        # The gate scans offline, so seed the trivy vulnerability DB first.
+        env:
+          SC_TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
+        run: |
+          trivy image --quiet --download-db-only --cache-dir "$SC_TRIVY_CACHE_DIR"
+          bash scripts/supply-chain-validate.sh
+
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 
