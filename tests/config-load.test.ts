@@ -16,19 +16,23 @@ function captureStderr(): void {
   });
 }
 
+const SAMPLE_CONFIG = resolve(
+  import.meta.dirname,
+  '..',
+  'config',
+  'vault-maintenance.config.json',
+);
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe('loadConfig', () => {
-  it('reads the config file next to the package when no path is given', async () => {
+  it('reads config/vault-maintenance.config.json when no path is given', async () => {
     captureStderr();
-    const root = resolve(
-      import.meta.dirname,
-      '..',
-      'vault-maintenance.config.json',
+    const expected = mergeConfig(
+      JSON.parse(readFileSync(SAMPLE_CONFIG, 'utf-8')),
     );
-    const expected = mergeConfig(JSON.parse(readFileSync(root, 'utf-8')));
     expect(expected.reportFolder).not.toBe(DEFAULTS.reportFolder);
 
     expect(await loadConfig()).toEqual(expected);
