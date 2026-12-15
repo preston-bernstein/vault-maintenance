@@ -74,6 +74,9 @@ jobs:
           GITWF_PR_BASE: ${{ github.base_ref }}
         run: bash scripts/git-workflow-validate.sh
 
+      - name: Layout gate
+        run: bash scripts/layout-validate.sh
+
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 

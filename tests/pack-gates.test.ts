@@ -28,7 +28,6 @@ const PACK_SCRIPTS: Record<string, string[]> = {
 
 // Packs whose step lands in a later PR (small-batch rule). Each PR removes one entry.
 const NOT_WIRED = [
-  'layout',
   'repo-governance',
   'supply-chain',
   'docker',
