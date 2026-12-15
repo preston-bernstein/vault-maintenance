@@ -10,6 +10,7 @@ last-reviewed: 2026-12-13
 - The layout gate: `bash scripts/layout-validate.sh` (root files, folder size and depth, junk, agent-file budget). Pack copy; do not edit it.
 - The repo-governance gate: `bash scripts/repo-governance-validate.sh` (SECURITY.md, CODEOWNERS, update tool, license, threat model). Pack copy; do not edit it.
 - The supply-chain gate: `bash scripts/supply-chain-validate.sh` (gitleaks, trivy vulnerabilities and licenses, update cooldown). `install-gate-tools.sh` installs gitleaks and trivy. It scans offline, so it needs a trivy DB under 14 days old: set `SC_TRIVY_CACHE_DIR`, or seed `~/.cache/trivy` with `trivy image --download-db-only`. Pack copy; do not edit it.
+- The Docker gate: `bash scripts/docker-validate.sh` (digests, non-root USER, secrets, hadolint, trivy config). `install-gate-tools.sh` installs hadolint and trivy. Pack copy; do not edit it.
 - The workflow gate: `bash scripts/gha-validate.sh` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/writing-validate.sh` (vale, on files changed against main).
 - The JavaScript gate: `bash scripts/js-validate.sh` (package check, eslint, tests).

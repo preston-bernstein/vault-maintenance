@@ -13,6 +13,8 @@ VALE_VERSION=3.27.0
 VALE_SHA256=c80d62f6bce87b81843ac5b512a26e63213927b957adba0a64fc594570da2000
 GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+HADOLINT_VERSION=2.15.1
+HADOLINT_SHA256=c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
 TRIVY_VERSION=0.76.2
 TRIVY_SHA256=bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf
 
@@ -45,6 +47,12 @@ fetch_binary gitleaks \
 fetch_binary trivy \
   "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" \
   "$TRIVY_SHA256" trivy
+curl -fsSL "https://github.com/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" -o "$DIR/dl/hadolint"
+echo "$HADOLINT_SHA256  $DIR/dl/hadolint" | sha256sum -c - >/dev/null || {
+  echo "install-gate-tools: checksum mismatch for hadolint" >&2
+  exit 1
+}
+install -m 755 "$DIR/dl/hadolint" "$DIR/bin/hadolint"
 
 echo "Add the tools to PATH:"
 echo "  export PATH=\"$DIR/bin:$DIR/venv/bin:$ROOT/ci-tools/node_modules/.bin:\$PATH\""
