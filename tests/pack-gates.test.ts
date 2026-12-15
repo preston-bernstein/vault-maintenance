@@ -19,8 +19,7 @@ const PACK_SCRIPTS: Record<string, string[]> = {
   'supply-chain': ['supply-chain-validate.sh'],
   writing: ['writing-validate.sh'],
   docker: ['docker-validate.sh'],
-  // The pack's obs-check.py holds a private registry name, so it cannot sit in this public repo.
-  logging: ['logging-check.py'],
+  logging: ['logging-check.py', 'obs-check.py'],
   shell: ['shell-validate.sh'],
   'github-actions': ['gha-validate.sh'],
   'javascript-node': ['js-validate.sh'],

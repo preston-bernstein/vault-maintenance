@@ -19,3 +19,4 @@ bash scripts/writing-validate.sh
 bash scripts/js-validate.sh
 bash scripts/ts-validate.sh
 python3 -I scripts/logging-check.py .
+python3 scripts/obs-check.py .
