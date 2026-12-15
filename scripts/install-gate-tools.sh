@@ -11,6 +11,10 @@ ACTIONLINT_VERSION=1.7.12
 ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
 VALE_VERSION=3.27.0
 VALE_SHA256=c80d62f6bce87b81843ac5b512a26e63213927b957adba0a64fc594570da2000
+SHELLCHECK_VERSION=0.11.0
+SHELLCHECK_SHA256=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
+SHFMT_VERSION=3.14.1
+SHFMT_SHA256=76e77641faa025814b77f153b29796b8e6fa2fca03e0c76a691608b86c7ea7bf
 GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 HADOLINT_VERSION=2.15.1
@@ -53,6 +57,19 @@ echo "$HADOLINT_SHA256  $DIR/dl/hadolint" | sha256sum -c - >/dev/null || {
   exit 1
 }
 install -m 755 "$DIR/dl/hadolint" "$DIR/bin/hadolint"
+curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" -o "$DIR/dl/shellcheck.tar.xz"
+echo "$SHELLCHECK_SHA256  $DIR/dl/shellcheck.tar.xz" | sha256sum -c - >/dev/null || {
+  echo "install-gate-tools: checksum mismatch for shellcheck" >&2
+  exit 1
+}
+tar -xJf "$DIR/dl/shellcheck.tar.xz" -C "$DIR/dl" "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"
+install -m 755 "$DIR/dl/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" "$DIR/bin/shellcheck"
+curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_amd64" -o "$DIR/dl/shfmt"
+echo "$SHFMT_SHA256  $DIR/dl/shfmt" | sha256sum -c - >/dev/null || {
+  echo "install-gate-tools: checksum mismatch for shfmt" >&2
+  exit 1
+}
+install -m 755 "$DIR/dl/shfmt" "$DIR/bin/shfmt"
 
 echo "Add the tools to PATH:"
 echo "  export PATH=\"$DIR/bin:$DIR/venv/bin:$ROOT/ci-tools/node_modules/.bin:\$PATH\""
