@@ -27,9 +27,6 @@ const PACK_SCRIPTS: Record<string, string[]> = {
   typescript: ['ts-validate.sh'],
 };
 
-// Packs whose step lands in a later PR (small-batch rule). Each PR removes one entry.
-const NOT_WIRED = ['shell'];
-
 const preflight = resolve(
   homedir(),
   'dev/agent-config/skills/stack-grounding/scripts/preflight.py',
@@ -38,7 +35,6 @@ const preflight = resolve(
 describe('gate steps', () => {
   for (const where of ['.githooks/pre-commit', '.github/workflows/ci.yml']) {
     for (const [pack, scripts] of Object.entries(PACK_SCRIPTS)) {
-      if (NOT_WIRED.includes(pack)) continue;
       it(`${where} has a step for the ${pack} pack`, () => {
         for (const script of scripts) {
           expect(read(where), `no step runs scripts/${script}`).toContain(

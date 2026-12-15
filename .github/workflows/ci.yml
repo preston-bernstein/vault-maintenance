@@ -103,5 +103,8 @@ jobs:
       - name: GitHub Actions gate
         run: bash scripts/gha-validate.sh
 
+      - name: Shell gate
+        run: bash scripts/shell-validate.sh
+
       - name: Writing gate
         run: bash scripts/writing-validate.sh
