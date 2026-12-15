@@ -6,7 +6,7 @@ last-reviewed: 2026-12-13
 
 - The one gate: `bash scripts/core-validate.sh` (file size, names, complexity, function length, parameters, nesting, duplication). Run it before you say a task is done.
 - The dependency gate: `bash scripts/core-logic-validate.sh`. Core is `src/core` (pure logic, imports no I/O). Edges are `src/adapters`, `src/run-pipeline.ts` and `src/cli.ts`. Dependencies point from edge to core, never back. Contract: `.dependency-cruiser.cjs`.
-- The git-workflow gate: `bash scripts/git-workflow-validate.sh` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `ci-tools`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
+- The git-workflow gate: `bash scripts/git-workflow-validate.sh` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `.ci`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
 - The layout gate: `bash scripts/layout-validate.sh` (root files, folder size and depth, junk, agent-file budget). Pack copy; do not edit it.
 - The repo-governance gate: `bash scripts/repo-governance-validate.sh` (SECURITY.md, CODEOWNERS, update tool, license, threat model). Pack copy; do not edit it.
 - The supply-chain gate: `bash scripts/supply-chain-validate.sh` (gitleaks, trivy vulnerabilities and licenses, update cooldown). `install-gate-tools.sh` installs gitleaks and trivy. It scans offline, so it needs a trivy DB under 14 days old: set `SC_TRIVY_CACHE_DIR`, or seed `~/.cache/trivy` with `trivy image --download-db-only`. Pack copy; do not edit it.
@@ -58,7 +58,7 @@ last-reviewed: 2026-12-13
 
 ## Traps
 
-- The files `scripts/*-validate.sh`, `scripts/core-*.py`, `scripts/workflow-check.py`, `scripts/package-check.mjs`, `scripts/writing-validate.sh`, `scripts/vale-central.ini` and `scripts/styles` come from the packs. Do not edit them. Fix the code instead.
+- The files `scripts/*-validate.sh`, `scripts/core-*.py`, `scripts/workflow-check.py`, `scripts/package-check.mjs`, `scripts/writing-validate.sh`, `.vale.ini` and `.vale/styles` come from the packs. Do not edit them. Fix the code instead.
 - No function baseline and no core config file exist: every function meets the core limits.
-- The gate tools are pinned with hashes in `ci-tools/` and `scripts/install-gate-tools.sh`. Change a version and its hash together.
+- The gate tools are pinned with hashes in `.ci/` and `scripts/install-gate-tools.sh`. Change a version and its hash together.
 - `.github/workflows/ci.yml` runs each gate once. Do not add the same gate to a second job.

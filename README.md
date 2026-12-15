@@ -19,9 +19,9 @@ The tool writes a dated report (`YYYY-MM-DD.md`) into `reportFolder` inside the 
 
 The exit code is `0` if the scan finds no issues, `1` if it finds any, and `2` on error.
 
-## Configure with `vault-maintenance.config.json`
+## Configure with `config/vault-maintenance.config.json`
 
-Without `--vault`, the tool reads `vault-maintenance.config.json` from the project root. Use `--config <path>` for another file. The repo ships a sample.
+Without `--vault`, the tool reads `config/vault-maintenance.config.json` from the project root. Use `--config <path>` for another file. The repo ships a sample.
 
 | Field | Meaning | Default |
 |---|---|---|

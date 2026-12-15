@@ -22,6 +22,20 @@ fail() {
   echo "ts-validate: $*" >&2
   exit "${2:-1}"
 }
+# A finding line for an agent: <rule-id> <path>[:line] <what>; fix: <hint>.
+finding() { printf '%s %s %s; fix: %s\n' "$1" "$2" "$3" "$4" >&2; }
+# step TIER RULE HINT CMD...: run CMD unless GATE_TIER (hook, ci or nightly; default ci) is below TIER. When CMD fails, add a
+# finding line after the tool's own output and keep its exit code.
+step() {
+  local tier="$1" rule="$2" hint="$3" code
+  shift 3
+  case "${GATE_TIER:-ci}:$tier" in hook:ci | hook:nightly | ci:nightly) return 0 ;; esac
+  "$@" || {
+    code=$?
+    finding "$rule" . "$1${2:+ $2} failed (its output is above)" "$hint"
+    exit "$code"
+  }
+}
 BIN="$PWD/node_modules/.bin"
 need_cmd() { command -v "$1" >/dev/null 2>&1 || fail "missing tool: $1 (the gate never skips a step)" 127; }
 need() { [ -x "$BIN/$1" ] || fail "missing tool: $1 in node_modules/.bin (install dependencies first; the gate never skips a step)" 127; }
@@ -40,11 +54,11 @@ need vitest
 [ "${TS_E2E:-0}" != 1 ] || need playwright
 
 strength static
-"$BIN/tsc" --noEmit
-"$BIN/eslint" .
-"$BIN/knip" --no-progress
+step ci ts-strict-tsconfig "fix each type error above; never loosen tsconfig" "$BIN/tsc" --noEmit
+step ci ts-typed-linting "fix each ESLint finding above; never disable a rule to pass" "$BIN/eslint" .
+step ci ts-dead-code "delete the unused file, export or dependency that knip lists above" "$BIN/knip" --no-progress
 strength reset
-"$BIN/vitest" run
+step ci ts-vitest "make the failing test above pass" "$BIN/vitest" run
 strength coverage
-if [ "${TS_E2E:-0}" = 1 ]; then "$BIN/playwright" test; fi
+if [ "${TS_E2E:-0}" = 1 ]; then step ci ts-playwright "make the failing end-to-end test above pass" "$BIN/playwright" test; fi
 echo "ts-validate: all checks passed"

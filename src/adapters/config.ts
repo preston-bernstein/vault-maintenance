@@ -11,7 +11,13 @@ import { DEFAULTS, mergeConfig } from '../core/config-merge.js';
 export async function loadConfig(configPath?: string): Promise<Config> {
   const path =
     configPath ??
-    resolve(import.meta.dirname, '..', '..', 'vault-maintenance.config.json');
+    resolve(
+      import.meta.dirname,
+      '..',
+      '..',
+      'config',
+      'vault-maintenance.config.json',
+    );
 
   try {
     const raw = await readFile(path, 'utf-8');

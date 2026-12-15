@@ -1,2 +1,0 @@
-layout-root-file vault-maintenance.config.json # src/config.ts loads this path by default (project root); moving it changes runtime behavior
-layout-folder-size scripts/styles/HouseDocs # Vale rule files copied from the writing pack; the pack's gate script reads scripts/styles, so we do not split them

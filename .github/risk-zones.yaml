@@ -4,10 +4,10 @@ high:
   - ".github/**"
   - ".githooks/**"
   - ".npmrc"
-  - "ci-tools/**"                    # pinned CI tool installs
+  - ".ci/**"                    # pinned CI tool installs
   - "Dockerfile"
   - "SECURITY.md"
-  - "vault-maintenance.config.json"
+  - "config/vault-maintenance.config.json"
   - "src/adapters/ai-providers/**"            # sends vault text to model providers
 medium:
   - "src/adapters/vault-fs/**"
