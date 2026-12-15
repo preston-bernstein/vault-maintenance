@@ -88,6 +88,9 @@ jobs:
           trivy image --quiet --download-db-only --cache-dir "$SC_TRIVY_CACHE_DIR"
           bash scripts/supply-chain-validate.sh
 
+      - name: Docker gate
+        run: bash scripts/docker-validate.sh
+
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 
