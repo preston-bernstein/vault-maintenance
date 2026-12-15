@@ -9,6 +9,7 @@ last-reviewed: 2026-12-13
 - The git-workflow gate: `bash scripts/git-workflow-validate.sh` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `ci-tools`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
 - The layout gate: `bash scripts/layout-validate.sh` (root files, folder size and depth, junk, agent-file budget). Pack copy; do not edit it.
 - The repo-governance gate: `bash scripts/repo-governance-validate.sh` (SECURITY.md, CODEOWNERS, update tool, license, threat model). Pack copy; do not edit it.
+- The supply-chain gate: `bash scripts/supply-chain-validate.sh` (gitleaks, trivy vulnerabilities and licenses, update cooldown). `install-gate-tools.sh` installs gitleaks and trivy. It scans offline, so it needs a trivy DB under 14 days old: set `SC_TRIVY_CACHE_DIR`, or seed `~/.cache/trivy` with `trivy image --download-db-only`. Pack copy; do not edit it.
 - The workflow gate: `bash scripts/gha-validate.sh` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/writing-validate.sh` (vale, on files changed against main).
 - The JavaScript gate: `bash scripts/js-validate.sh` (package check, eslint, tests).

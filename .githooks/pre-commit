@@ -8,6 +8,8 @@ bash scripts/core-validate.sh
 bash scripts/git-workflow-validate.sh
 bash scripts/layout-validate.sh
 bash scripts/repo-governance-validate.sh
+# Needs gitleaks, trivy and a trivy vulnerability DB under 14 days old (SC_TRIVY_CACHE_DIR, or ~/.cache/trivy); the gate fails (127 or 2) if any is missing.
+bash scripts/supply-chain-validate.sh
 bash scripts/core-logic-validate.sh
 bash scripts/gha-validate.sh
 bash scripts/writing-validate.sh
