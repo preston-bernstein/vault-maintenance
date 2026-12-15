@@ -17,11 +17,14 @@ Rules:
     `check` prints `gw-risk-label: tier=<tier>` on stdout; it is never a finding.
 
   * gw-pr-base-main: the branch shares history with the base, contains no commit of another unmerged `origin/*`
-    branch (a stacked PR), and, when `GITWF_PR_BASE` is set, the PR targets the default branch.
+    branch (a stacked PR), and, when `GITWF_PR_BASE` is set, the PR targets the default branch. On a CI checkout of
+    the PR merge ref (a detached merge commit) the branch's own `origin/<branch>` is the merge's second parent, or
+    is named by GITHUB_HEAD_REF; it is not a stack.
 
   * gw-small-batch: lines changed (added plus deleted) at most GITWF_MAX_LINES (800) and files changed at most
     GITWF_MAX_PR_FILES (30). Lockfiles, generated files (name patterns or `linguist-generated`) and binaries do not
-    count. A one-off waiver goes in `.gitwf-allow` as `batch:<branch> # <reason>`.
+    count. A rename with no content change costs one line, and ten of them one file; a rename with edits counts
+    its edited lines and one file. A one-off waiver goes in `.gitwf-allow` as `batch:<branch> # <reason>`.
 
 The default branch is GITWF_BASE_BRANCH, else the `origin/HEAD` target, else `main`.
 """
@@ -41,6 +44,8 @@ GENERATED_GLOBS = ("*.min.js", "*.min.css", "*.map", "*_pb2.py", "*_pb2_grpc.py"
                    "*_generated.*", "*/dist/*", "dist/*", "*/__snapshots__/*", "CATALOG.md")
 DEFAULT_MAX_LINES = 800
 DEFAULT_MAX_FILES = 30
+RENAME_LINES = 1        # a pure rename moves bytes, it does not write them: it costs a line, and a tenth of a file
+RENAME_FILES_PER_UNIT = 10
 
 
 def git(root: Path, *args: str) -> tuple[int, str]:
@@ -160,16 +165,26 @@ def risk_tier(root: Path, base: str) -> tuple[str, list[str]] | None:
 # ---------------------------------------------------------------- base and batch checks
 
 def current_branch(root: Path) -> str:
-    return git(root, "symbolic-ref", "--short", "-q", "HEAD")[1].strip()
+    """The checked-out branch; on a detached CI checkout of a PR merge ref, the PR's head branch (GITHUB_HEAD_REF)."""
+    return git(root, "symbolic-ref", "--short", "-q", "HEAD")[1].strip() or os.environ.get("GITHUB_HEAD_REF", "")
+
+
+def merge_head_commit(root: Path) -> str | None:
+    """The second parent when HEAD is a merge commit (the PR head on a merge-ref checkout), else None."""
+    code, out = git(root, "rev-parse", "-q", "--verify", "HEAD^2^{commit}")
+    return out.strip() if code == 0 and out.strip() else None
 
 
 def stacked_on(root: Path, base: str) -> list[str]:
     """Other origin/* branches whose tip is in this branch's history but not in the base: the stack."""
     own = f"origin/{current_branch(root)}"
+    own_tip = merge_head_commit(root)
     refs = git(root, "for-each-ref", "--format=%(refname:short)", "refs/remotes/origin")[1].split()
     stacked = []
     for ref in refs:
         if ref in (base, own, "origin/HEAD", "origin") or ref.endswith("/HEAD"):
+            continue
+        if own_tip and git(root, "rev-parse", f"{ref}^{{commit}}")[1].strip() == own_tip:
             continue
         in_head = git(root, "merge-base", "--is-ancestor", ref, "HEAD")[0] == 0
         in_base = git(root, "merge-base", "--is-ancestor", ref, base)[0] == 0
@@ -198,16 +213,48 @@ def is_countable(root: Path, path: str) -> bool:
     return not attr.strip().endswith(("set", "true"))
 
 
+def pure_renames(root: Path, base: str) -> set[str]:
+    """New paths of files renamed with no content change (git status R100)."""
+    code, out = git(root, "diff", "--name-status", "-z", "-M", f"{base}...HEAD")
+    fields = out.split("\0") if code == 0 else []
+    renamed, i = set(), 0
+    while i < len(fields) and fields[i]:
+        status = fields[i]
+        width = 3 if status[0] in "RC" else 2
+        if status == "R100":
+            renamed.add(fields[i + 2])
+        i += width
+    return renamed
+
+
+def numstat_rows(root: Path, base: str) -> list[tuple[str, str, str]]:
+    """(added, deleted, new path) per changed file, with renames followed so a moved file shows only its edits."""
+    code, out = git(root, "diff", "--numstat", "-z", "-M", f"{base}...HEAD")
+    fields = out.split("\0") if code == 0 else []
+    rows, i = [], 0
+    while i < len(fields) and fields[i]:
+        added, deleted, path = fields[i].split("\t", 2)
+        if path:
+            rows.append((added, deleted, path))
+            i += 1
+        else:   # a rename: the line ends in a tab, then the old and the new path follow as their own fields
+            rows.append((added, deleted, fields[i + 2]))
+            i += 3
+    return rows
+
+
 def batch_size(root: Path, base: str) -> tuple[int, int]:
     """(lines changed, files changed) against the base, leaving out lockfiles, generated files and binaries."""
-    code, out = git(root, "diff", "--numstat", "--no-renames", f"{base}...HEAD")
-    lines = files = 0
-    for row in out.splitlines() if code == 0 else []:
-        added, deleted, path = row.split("\t", 2)
-        if added == "-" or not is_countable(root, path):
+    moved = pure_renames(root, base)
+    lines = files = renames = 0
+    for added, deleted, path in numstat_rows(root, base):
+        if not is_countable(root, path):
             continue
-        lines, files = lines + int(added) + int(deleted), files + 1
-    return lines, files
+        if path in moved:
+            renames += 1
+        elif added != "-":
+            lines, files = lines + int(added) + int(deleted), files + 1
+    return lines + renames * RENAME_LINES, files + -(-renames // RENAME_FILES_PER_UNIT)
 
 
 def batch_waiver(root: Path) -> tuple[bool, str | None]:
