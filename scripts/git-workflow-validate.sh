@@ -8,6 +8,9 @@
 #   3. No commit touches more than GITWF_MAX_FILES files (default 15; lockfiles do not count).
 # It also checks that the branch is named `type/slug` (main, the base branch and a detached HEAD are skipped), and,
 # when GITWF_PR_TITLE is set, that the PR title is a Conventional Commit. The title becomes the squash commit on main.
+# The PR rules (title, GITWF_PR_BASE) run only on a pull request. When GITHUB_EVENT_NAME names another event (a push
+# to main, a schedule), both are ignored with a note on stderr, because the workflow env is empty there. On a
+# pull_request event an empty title still fails. Locally GITHUB_EVENT_NAME is unset and the variables decide.
 #
 # A commit that needs more files, or a message the linter cannot accept, goes in `.gitwf-allow`:
 # `<sha prefix> # <reason>`. A line without a reason is not honored. Attribution can never be waived.
@@ -78,6 +81,13 @@ check_branch() {
   fi
 }
 
+# skip_pr_rules_off_pr: forget the PR title and base on an event that is not a pull request.
+skip_pr_rules_off_pr() {
+  case "${GITHUB_EVENT_NAME:-pull_request}" in pull_request | pull_request_target) return 0 ;; esac
+  echo "git-workflow: skipping the PR rules (title, base): the event is '$GITHUB_EVENT_NAME', not pull_request" >&2
+  unset GITWF_PR_TITLE GITWF_PR_BASE
+}
+
 check_title() {
   [ "${GITWF_PR_TITLE+set}" = set ] || return 0
   lint_message gitwf-pr-title . "PR title '$GITWF_PR_TITLE'" <<<"$GITWF_PR_TITLE" || true
@@ -115,6 +125,7 @@ if ! have_commitlint; then
   exit 127
 fi
 
+skip_pr_rules_off_pr
 check_title
 base=""
 for ref in "origin/$BASE_BRANCH" "$BASE_BRANCH"; do
