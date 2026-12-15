@@ -8,6 +8,7 @@ last-reviewed: 2026-12-13
 - The dependency gate: `bash scripts/core-logic-validate.sh`. Core is `src/core` (pure logic, imports no I/O). Edges are `src/adapters`, `src/run-pipeline.ts` and `src/cli.ts`. Dependencies point from edge to core, never back. Contract: `.dependency-cruiser.cjs`.
 - The git-workflow gate: `bash scripts/git-workflow-validate.sh` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `ci-tools`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
 - The layout gate: `bash scripts/layout-validate.sh` (root files, folder size and depth, junk, agent-file budget). Pack copy; do not edit it.
+- The repo-governance gate: `bash scripts/repo-governance-validate.sh` (SECURITY.md, CODEOWNERS, update tool, license, threat model). Pack copy; do not edit it.
 - The workflow gate: `bash scripts/gha-validate.sh` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/writing-validate.sh` (vale, on files changed against main).
 - The JavaScript gate: `bash scripts/js-validate.sh` (package check, eslint, tests).

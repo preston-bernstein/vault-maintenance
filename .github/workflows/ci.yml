@@ -77,6 +77,9 @@ jobs:
       - name: Layout gate
         run: bash scripts/layout-validate.sh
 
+      - name: Repo governance gate
+        run: bash scripts/repo-governance-validate.sh
+
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 
