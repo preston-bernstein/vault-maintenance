@@ -1,22 +1,15 @@
 #!/usr/bin/env bash
 # Run the same gates as CI. Turn it on once per clone: git config core.hooksPath .githooks
 # Install the tools first: bash scripts/install-gate-tools.sh, then add its PATH line to your shell.
+# The shared gates come from the bundle pinned in .gates-pin (scripts/gates.sh fetches it).
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
-bash scripts/core-validate.sh
+# The supply-chain gate needs gitleaks, trivy and a trivy vulnerability DB under 14 days old (SC_TRIVY_CACHE_DIR, or
+# ~/.cache/trivy), and the docker gate needs hadolint and trivy; a gate fails (127 or 2) if a tool is missing.
+bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging
+# The bundle does not ship these packs: their scripts stay in this repo.
 bash scripts/git-workflow-validate.sh
-bash scripts/layout-validate.sh
-bash scripts/repo-governance-validate.sh
-# Needs gitleaks, trivy and a trivy vulnerability DB under 14 days old (SC_TRIVY_CACHE_DIR, or ~/.cache/trivy); the gate fails (127 or 2) if any is missing.
-bash scripts/supply-chain-validate.sh
-# Needs hadolint and trivy; the gate fails with 127 if either is missing.
-bash scripts/docker-validate.sh
 bash scripts/core-logic-validate.sh
-bash scripts/gha-validate.sh
-bash scripts/shell-validate.sh
-bash scripts/writing-validate.sh
 bash scripts/js-validate.sh
 bash scripts/ts-validate.sh
-python3 -I scripts/logging-check.py .
-python3 scripts/obs-check.py .

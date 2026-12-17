@@ -30,7 +30,7 @@ jobs:
         bash scripts/js-validate.sh
         bash scripts/ts-validate.sh
 
-  # The core, github-actions and writing gates. They need tools the reusable job does not install.
+  # The pinned bundle gates, git-workflow and core-logic. They need tools the reusable job does not install.
   gates:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -65,49 +65,29 @@ jobs:
             echo "$GITHUB_WORKSPACE/.ci/node_modules/.bin"
           } >> "$GITHUB_PATH"
 
-      - name: Core gate
-        run: bash scripts/core-validate.sh
+      - name: Install the bundle gate tools
+        # The bundle pinned in .gates-pin puts its own tools first on PATH when the gates run.
+        run: bash scripts/gates.sh install core shell gha writing docker logging
+
+      - name: Seed the trivy vulnerability database
+        # The supply-chain gate scans offline, so seed the DB first.
+        run: |
+          trivy image --quiet --download-db-only --cache-dir "$RUNNER_TEMP/trivy-cache"
+          echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy-cache" >> "$GITHUB_ENV"
+
+      - name: Run the pinned gates
+        run: bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging
 
       - name: Git workflow gate
+        if: ${{ !cancelled() }}
         env:
           GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
           GITWF_PR_BASE: ${{ github.base_ref }}
         run: bash scripts/git-workflow-validate.sh
 
-      - name: Layout gate
-        run: bash scripts/layout-validate.sh
-
-      - name: Repo governance gate
-        run: bash scripts/repo-governance-validate.sh
-
-      - name: Supply chain gate
-        # The gate scans offline, so seed the trivy vulnerability DB first.
-        env:
-          SC_TRIVY_CACHE_DIR: ${{ runner.temp }}/trivy-cache
-        run: |
-          trivy image --quiet --download-db-only --cache-dir "$SC_TRIVY_CACHE_DIR"
-          bash scripts/supply-chain-validate.sh
-
-      - name: Docker gate
-        run: bash scripts/docker-validate.sh
-
-      - name: Logging gate
-        run: python3 -I scripts/logging-check.py .
-
-      - name: Observability gate
-        run: python3 scripts/obs-check.py .
-
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 
       - name: Core logic gate
+        if: ${{ !cancelled() }}
         run: bash scripts/core-logic-validate.sh
-
-      - name: GitHub Actions gate
-        run: bash scripts/gha-validate.sh
-
-      - name: Shell gate
-        run: bash scripts/shell-validate.sh
-
-      - name: Writing gate
-        run: bash scripts/writing-validate.sh
