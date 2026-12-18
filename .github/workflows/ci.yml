@@ -27,8 +27,7 @@ jobs:
       format-check: npm run format:check
       build: npm run build
       checks: |
-        bash scripts/gates.sh run js
-        bash scripts/ts-validate.sh
+        bash scripts/gates.sh run js ts
 
   # The pinned bundle gates, git-workflow and core-logic. They need tools the reusable job does not install.
   gates:

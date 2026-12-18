@@ -17,7 +17,7 @@ last-reviewed: 2026-12-13
 - The workflow gate: `bash scripts/gates.sh run gha` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/gates.sh run writing` (vale, on files changed against main).
 - The JavaScript gate: `bash scripts/gates.sh run js` (package check, eslint, tests).
-- The TypeScript gate: `bash scripts/ts-validate.sh` (tsc, eslint, vitest).
+- The TypeScript gate: `bash scripts/gates.sh run ts` (tsc, eslint, vitest).
 - Install the gate tools once: `bash scripts/install-gate-tools.sh`, then add its PATH line to your shell.
 - Turn on the hook once per clone: `git config core.hooksPath .githooks`. Never commit with `--no-verify`.
 
@@ -58,7 +58,7 @@ last-reviewed: 2026-12-13
 
 ## Traps
 
-- The gate scripts are not in this repo. `scripts/gates.sh` fetches them at the commit in `.gates-pin` and checks every file against the bundle's SHA256SUMS. Change the pin with `bash scripts/gates.sh bump VERSION SHA`; never edit a gate. The typescript script `ts-validate.sh` and `test-strength-check.py` stay in `scripts/` because the bundle does not ship the typescript gate (it needs `test-strength-check.py` beside it). Fix the code instead.
+- The gate scripts are not in this repo. `scripts/gates.sh` fetches them at the commit in `.gates-pin` and checks every file against the bundle's SHA256SUMS. Change the pin with `bash scripts/gates.sh bump VERSION SHA`; never edit a gate. Fix the code instead.
 - No function baseline and no core config file exist: every function meets the core limits.
 - The gate tools are pinned with hashes in `.ci/` and `scripts/install-gate-tools.sh`. Change a version and its hash together.
 - `.github/workflows/ci.yml` runs each gate once. Do not add the same gate to a second job.
