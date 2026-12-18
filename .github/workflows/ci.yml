@@ -27,7 +27,7 @@ jobs:
       format-check: npm run format:check
       build: npm run build
       checks: |
-        bash scripts/js-validate.sh
+        bash scripts/gates.sh run js
         bash scripts/ts-validate.sh
 
   # The pinned bundle gates, git-workflow and core-logic. They need tools the reusable job does not install.
@@ -67,7 +67,7 @@ jobs:
 
       - name: Install the bundle gate tools
         # The bundle pinned in .gates-pin puts its own tools first on PATH when the gates run.
-        run: bash scripts/gates.sh install core shell gha writing docker logging
+        run: bash scripts/gates.sh install core shell gha writing docker logging git-workflow core-logic
 
       - name: Seed the trivy vulnerability database
         # The supply-chain gate scans offline, so seed the DB first.
@@ -83,11 +83,12 @@ jobs:
         env:
           GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
           GITWF_PR_BASE: ${{ github.base_ref }}
-        run: bash scripts/git-workflow-validate.sh
+        run: bash scripts/gates.sh run git-workflow
 
       - name: Install project dependencies
         run: npm ci --ignore-scripts
 
       - name: Core logic gate
         if: ${{ !cancelled() }}
-        run: bash scripts/core-logic-validate.sh
+        run: bash scripts/gates.sh run core-logic
+

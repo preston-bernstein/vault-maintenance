@@ -21,12 +21,12 @@ const FETCHED_GATES: Record<string, string> = {
   logging: 'logging',
   shell: 'shell',
   'github-actions': 'gha',
+  'core-logic': 'core-logic',
+  'git-workflow': 'git-workflow',
+  'javascript-node': 'js',
 };
 
 const LOCAL_SCRIPTS: Record<string, string[]> = {
-  'core-logic': ['core-logic-validate.sh'],
-  'git-workflow': ['git-workflow-validate.sh'],
-  'javascript-node': ['js-validate.sh'],
   typescript: ['ts-validate.sh'],
 };
 

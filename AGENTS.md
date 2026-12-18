@@ -5,8 +5,8 @@ last-reviewed: 2026-12-13
 ## Commands
 
 - The one gate: `bash scripts/gates.sh run core` (file size, names, complexity, function length, parameters, nesting, duplication). Run it before you say a task is done.
-- The dependency gate: `bash scripts/core-logic-validate.sh`. Core is `src/core` (pure logic, imports no I/O). Edges are `src/adapters`, `src/run-pipeline.ts` and `src/cli.ts`. Dependencies point from edge to core, never back. Contract: `.dependency-cruiser.cjs`.
-- The git-workflow gate: `bash scripts/git-workflow-validate.sh` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `.ci`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
+- The dependency gate: `bash scripts/gates.sh run core-logic`. Core is `src/core` (pure logic, imports no I/O). Edges are `src/adapters`, `src/run-pipeline.ts` and `src/cli.ts`. Dependencies point from edge to core, never back. Contract: `.dependency-cruiser.cjs`.
+- The git-workflow gate: `bash scripts/gates.sh run git-workflow` (Conventional Commits, branch `type/slug`, at most 15 files per commit, at most 800 lines and 30 files per PR). It needs `commitlint`, which `install-gate-tools.sh` installs in `.ci`. `tests/pack-gates.test.ts` fails when a pack the repo uses has no step in the hook and in CI.
 - The layout gate: `bash scripts/gates.sh run layout` (root files, folder size and depth, junk, agent-file budget). Pack copy; do not edit it.
 - The repo-governance gate: `bash scripts/gates.sh run repo-governance` (SECURITY.md, CODEOWNERS, update tool, license, threat model). Pack copy; do not edit it.
 - The supply-chain gate: `bash scripts/gates.sh run supply-chain` (gitleaks, trivy vulnerabilities and licenses, update cooldown). `install-gate-tools.sh` installs gitleaks and trivy. It scans offline, so it needs a trivy DB under 14 days old: set `SC_TRIVY_CACHE_DIR`, or seed `~/.cache/trivy` with `trivy image --download-db-only`. Pack copy; do not edit it.
@@ -16,7 +16,7 @@ last-reviewed: 2026-12-13
 - The observability gate: `bash scripts/gates.sh run logging` also runs obs-check.py. This repo builds no HTTP service, so it finds nothing to check. It prints a note that no in-house registry is set; that is expected here.
 - The workflow gate: `bash scripts/gates.sh run gha` (pin and permission checks, actionlint, zizmor).
 - The writing gate: `bash scripts/gates.sh run writing` (vale, on files changed against main).
-- The JavaScript gate: `bash scripts/js-validate.sh` (package check, eslint, tests).
+- The JavaScript gate: `bash scripts/gates.sh run js` (package check, eslint, tests).
 - The TypeScript gate: `bash scripts/ts-validate.sh` (tsc, eslint, vitest).
 - Install the gate tools once: `bash scripts/install-gate-tools.sh`, then add its PATH line to your shell.
 - Turn on the hook once per clone: `git config core.hooksPath .githooks`. Never commit with `--no-verify`.
@@ -58,7 +58,7 @@ last-reviewed: 2026-12-13
 
 ## Traps
 
-- The gate scripts are not in this repo. `scripts/gates.sh` fetches them at the commit in `.gates-pin` and checks every file against the bundle's SHA256SUMS. Change the pin with `bash scripts/gates.sh bump VERSION SHA`; never edit a gate. The git-workflow, core-logic, javascript-node and typescript scripts, `package-check.mjs` and `test-strength-check.py` stay in `scripts/` because the bundle does not ship them (the js and ts gates need `test-strength-check.py` beside them). Fix the code instead.
+- The gate scripts are not in this repo. `scripts/gates.sh` fetches them at the commit in `.gates-pin` and checks every file against the bundle's SHA256SUMS. Change the pin with `bash scripts/gates.sh bump VERSION SHA`; never edit a gate. The typescript script `ts-validate.sh` and `test-strength-check.py` stay in `scripts/` because the bundle does not ship the typescript gate (it needs `test-strength-check.py` beside it). Fix the code instead.
 - No function baseline and no core config file exist: every function meets the core limits.
 - The gate tools are pinned with hashes in `.ci/` and `scripts/install-gate-tools.sh`. Change a version and its hash together.
 - `.github/workflows/ci.yml` runs each gate once. Do not add the same gate to a second job.

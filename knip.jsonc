@@ -1,5 +1,3 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema.json",
-  // scripts/js-validate.sh runs the package audit with node.
-  "entry": ["scripts/package-check.mjs"]
+  "$schema": "https://unpkg.com/knip@6/schema.json"
 }
