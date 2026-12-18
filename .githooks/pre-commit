@@ -7,6 +7,4 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 # The supply-chain gate needs gitleaks, trivy and a trivy vulnerability DB under 14 days old (SC_TRIVY_CACHE_DIR, or
 # ~/.cache/trivy), and the docker gate needs hadolint and trivy; a gate fails (127 or 2) if a tool is missing.
-bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging git-workflow core-logic js
-# The bundle does not ship the typescript pack: its script stays in this repo.
-bash scripts/ts-validate.sh
+bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging git-workflow core-logic js ts
