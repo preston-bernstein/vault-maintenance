@@ -84,9 +84,7 @@ describe('gate steps', () => {
     () => {
       const used = packsPreflightLists();
       expect(used.length).toBeGreaterThan(0);
-      expect(
-        used.filter((p) => !(p in FETCHED_GATES)),
-      ).toEqual([]);
+      expect(used.filter((p) => !(p in FETCHED_GATES))).toEqual([]);
     },
   );
 });
