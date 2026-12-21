@@ -5,7 +5,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = resolve(__dirname, '..');
-const read = (path: string): string => readFileSync(resolve(root, path), 'utf8');
+const read = (path: string): string =>
+  readFileSync(resolve(root, path), 'utf8');
 
 const REUSABLE =
   /uses:\s*preston-bernstein\/ci-workflows\/\.github\/workflows\/gates\.yml@([0-9a-f]{40})\b/g;
@@ -29,7 +30,9 @@ const pinnedSha = (): string => {
 
 describe('the gates run through the pinned bundle', () => {
   it('runs every matching gate in the pre-commit hook', () => {
-    expect(read('.githooks/pre-commit')).toMatch(/scripts\/gates\.sh"? run --matching\b/);
+    expect(read('.githooks/pre-commit')).toMatch(
+      /scripts\/gates\.sh"? run --matching\b/,
+    );
   });
 
   it('calls the reusable gates workflow at the pinned commit', () => {
@@ -38,10 +41,15 @@ describe('the gates run through the pinned bundle', () => {
       readdirSync(workflows)
         .filter((name) => name.endsWith('.yml'))
         .flatMap((name) =>
-          [...read(`.github/workflows/${name}`).matchAll(REUSABLE)].map((m) => m[1]),
+          [...read(`.github/workflows/${name}`).matchAll(REUSABLE)].map(
+            (m) => m[1],
+          ),
         ),
     );
-    expect(shas.size, 'no workflow calls ci-workflows gates.yml').toBeGreaterThan(0);
+    expect(
+      shas.size,
+      'no workflow calls ci-workflows gates.yml',
+    ).toBeGreaterThan(0);
     expect([...shas]).toEqual([pinnedSha()]);
   });
 
@@ -50,6 +58,9 @@ describe('the gates run through the pinned bundle', () => {
   });
 
   it.each(COPIES)('has no copy of scripts/%s', (script) => {
-    expect(existsSync(resolve(root, 'scripts', script)), `scripts/${script} is a stale copy`).toBe(false);
+    expect(
+      existsSync(resolve(root, 'scripts', script)),
+      `scripts/${script} is a stale copy`,
+    ).toBe(false);
   });
 });
