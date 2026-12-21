@@ -1,90 +1,55 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+// The hook and CI run the gates that match this repo, through the pinned gate bundle (core rules core-gates-fetched
+// and core-gates-matching). Copy as tests/pack-gates.test.ts.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = resolve(__dirname, '..');
-const read = (path: string): string =>
-  readFileSync(resolve(root, path), 'utf8');
+const read = (path: string): string => readFileSync(resolve(root, path), 'utf8');
 
-// Every stack pack this repo uses. The pinned gate bundle (.gates-pin, scripts/gates.sh) runs each by gate name.
-// preflight.py --packs lists the packs; the last test keeps this table in step with it.
-const FETCHED_GATES: Record<string, string> = {
-  core: 'core',
-  layout: 'layout',
-  'repo-governance': 'repo-governance',
-  'supply-chain': 'supply-chain',
-  writing: 'writing',
-  docker: 'docker',
-  logging: 'logging',
-  shell: 'shell',
-  'github-actions': 'gha',
-  'core-logic': 'core-logic',
-  'git-workflow': 'git-workflow',
-  'javascript-node': 'js',
-  typescript: 'ts',
+const REUSABLE =
+  /uses:\s*preston-bernstein\/ci-workflows\/\.github\/workflows\/gates\.yml@([0-9a-f]{40})\b/g;
+// Gate scripts the bundle supplies; a copy in scripts/ would drift from the pinned one.
+const COPIES = [
+  'core-validate.sh',
+  'shell-validate.sh',
+  'writing-validate.sh',
+  'logging-check.py',
+  'obs-check.py',
+  'git-workflow-validate.sh',
+  'gw-check.py',
+  'commitlint.config.json',
+];
+
+const pinnedSha = (): string => {
+  const found = /^GATES_SHA=([0-9a-f]{40})$/m.exec(read('.gates-pin'));
+  expect(found, '.gates-pin has no 40-character GATES_SHA').not.toBeNull();
+  return found?.[1] ?? '';
 };
 
-// Every gate named on a `scripts/gates.sh run` line.
-const gatesRunBy = (text: string): Set<string> =>
-  new Set(
-    [...text.matchAll(/scripts\/gates\.sh"? run ([a-z -]+)/g)].flatMap((m) =>
-      (m[1] ?? '').split(/\s+/).filter(Boolean),
-    ),
-  );
-
-const preflight = resolve(
-  homedir(),
-  'dev/agent-config/skills/stack-grounding/scripts/preflight.py',
-);
-
-const WHERE = ['.githooks/pre-commit', '.github/workflows/ci.yml'];
-
-const fetchedPackRuns = (where: string, gate: string): void => {
-  expect(
-    gatesRunBy(read(where)).has(gate),
-    `no \`scripts/gates.sh run ${gate}\``,
-  ).toBe(true);
-  expect(
-    existsSync(resolve(root, 'scripts', `${gate}-validate.sh`)),
-    `scripts/${gate}-validate.sh is a copy of a fetched gate`,
-  ).toBe(false);
-};
-
-const packsPreflightLists = (): string[] => {
-  const run = spawnSync('python3', [preflight, '.', '--packs'], {
-    cwd: root,
-    encoding: 'utf8',
+describe('the gates run through the pinned bundle', () => {
+  it('runs every matching gate in the pre-commit hook', () => {
+    expect(read('.githooks/pre-commit')).toMatch(/scripts\/gates\.sh"? run --matching\b/);
   });
-  expect(run.status, run.stderr).toBe(0);
-  return run.stdout
-    .split('\n')
-    .map((l) => /\/packs\/([^/]+)\/pack\.yaml$/.exec(l.trim())?.[1])
-    .filter((p): p is string => Boolean(p));
-};
 
-describe('gate steps', () => {
-  it('pins the bundle to a full commit SHA and ships the fetch script', () => {
-    expect(read('.gates-pin')).toMatch(/^GATES_SHA=[0-9a-f]{40}$/m);
+  it('calls the reusable gates workflow at the pinned commit', () => {
+    const workflows = resolve(root, '.github/workflows');
+    const shas = new Set(
+      readdirSync(workflows)
+        .filter((name) => name.endsWith('.yml'))
+        .flatMap((name) =>
+          [...read(`.github/workflows/${name}`).matchAll(REUSABLE)].map((m) => m[1]),
+        ),
+    );
+    expect(shas.size, 'no workflow calls ci-workflows gates.yml').toBeGreaterThan(0);
+    expect([...shas]).toEqual([pinnedSha()]);
+  });
+
+  it('has the gate runner', () => {
     expect(existsSync(resolve(root, 'scripts/gates.sh'))).toBe(true);
   });
 
-  for (const where of WHERE) {
-    for (const [pack, gate] of Object.entries(FETCHED_GATES)) {
-      it(`${where} runs the ${pack} pack through scripts/gates.sh`, () => {
-        fetchedPackRuns(where, gate);
-      });
-    }
-  }
-
-  // Needs the agent-config checkout, so it runs on the dev machine and not on the CI runner.
-  it.skipIf(!existsSync(preflight))(
-    'covers every pack that preflight says the repo uses',
-    () => {
-      const used = packsPreflightLists();
-      expect(used.length).toBeGreaterThan(0);
-      expect(used.filter((p) => !(p in FETCHED_GATES))).toEqual([]);
-    },
-  );
+  it.each(COPIES)('has no copy of scripts/%s', (script) => {
+    expect(existsSync(resolve(root, 'scripts', script)), `scripts/${script} is a stale copy`).toBe(false);
+  });
 });
