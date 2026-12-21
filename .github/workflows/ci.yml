@@ -29,65 +29,11 @@ jobs:
       checks: |
         bash scripts/gates.sh run js ts
 
-  # The pinned bundle gates, git-workflow and core-logic. They need tools the reusable job does not install.
   gates:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Check out the full history
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ github.event.pull_request.head.sha }} # the PR commits, not the merge commit: git-workflow lints them
-          persist-credentials: false
-          fetch-depth: 0
-
-      - name: Name the branch
-        # git-workflow reads the branch name and ignores origin/<this branch> when it looks for a stacked PR.
-        if: github.event_name == 'pull_request'
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-        run: git switch -c "$HEAD_REF"
-
-      - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-
-      - name: Install the pinned gate tools
-        run: bash scripts/install-gate-tools.sh "$RUNNER_TEMP/gate-tools"
-
-      - name: Put the gate tools on PATH
-        run: |
-          {
-            echo "$RUNNER_TEMP/gate-tools/bin"
-            echo "$RUNNER_TEMP/gate-tools/venv/bin"
-            echo "$GITHUB_WORKSPACE/.ci/node_modules/.bin"
-          } >> "$GITHUB_PATH"
-
-      - name: Install the bundle gate tools
-        # The bundle pinned in .gates-pin puts its own tools first on PATH when the gates run.
-        run: bash scripts/gates.sh install core shell gha writing docker logging git-workflow core-logic
-
-      - name: Seed the trivy vulnerability database
-        # The supply-chain gate scans offline, so seed the DB first.
-        run: |
-          trivy image --quiet --download-db-only --cache-dir "$RUNNER_TEMP/trivy-cache"
-          echo "SC_TRIVY_CACHE_DIR=$RUNNER_TEMP/trivy-cache" >> "$GITHUB_ENV"
-
-      - name: Run the pinned gates
-        run: bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging
-
-      - name: Git workflow gate
-        if: ${{ !cancelled() }}
-        env:
-          GITWF_PR_TITLE: ${{ github.event.pull_request.title }}
-          GITWF_PR_BASE: ${{ github.base_ref }}
-        run: bash scripts/gates.sh run git-workflow
-
-      - name: Install project dependencies
-        run: npm ci --ignore-scripts
-
-      - name: Core logic gate
-        if: ${{ !cancelled() }}
-        run: bash scripts/gates.sh run core-logic
-
+    # Runs every stack-pack gate whose detect rule matches this repo. The pack list comes from the bundle in .gates-pin.
+    uses: preston-bernstein/ci-workflows/.github/workflows/gates.yml@e4a42d6de16b61e9e7ad6a932d8df90c1a56d98b # gates-v1.4.5
+    with:
+      runs-on: ubuntu-latest
+      timeout-minutes: 30
+    permissions:
+      contents: read
