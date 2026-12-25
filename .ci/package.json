@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "@commitlint/cli": "21.3.0",
-    "jscpd": "5.4.2"
+    "jscpd": "5.4.4"
   }
 }
