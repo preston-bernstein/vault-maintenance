@@ -37,7 +37,7 @@
     "vitest": "^3.0.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
+    "@anthropic-ai/sdk": "^0.137.0",
     "commander": "^13.0.0"
   },
   "repository": {
