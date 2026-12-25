@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Run the same gates as CI. Turn it on once per clone: git config core.hooksPath .githooks
-# Install the tools first: bash scripts/install-gate-tools.sh, then add its PATH line to your shell.
-# The shared gates come from the bundle pinned in .gates-pin (scripts/gates.sh fetches it).
+# Shared pre-commit hook. Enable once per clone: git config core.hooksPath .githooks
+# Runs every gate whose pack matches the code. CI runs the same command, because a hook can be skipped.
+# The gate scripts come from the bundle pinned in .gates-pin.
 set -euo pipefail
-ROOT="$(git rev-parse --show-toplevel)"
-cd "$ROOT"
-# The supply-chain gate needs gitleaks, trivy and a trivy vulnerability DB under 14 days old (SC_TRIVY_CACHE_DIR, or
-# ~/.cache/trivy), and the docker gate needs hadolint and trivy; a gate fails (127 or 2) if a tool is missing.
-bash scripts/gates.sh run core layout repo-governance supply-chain docker gha shell writing logging git-workflow core-logic js ts
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+bash scripts/gates.sh run --matching
