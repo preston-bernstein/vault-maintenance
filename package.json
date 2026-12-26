@@ -21,24 +21,24 @@
     "setup:launchd": "tsx scripts/setup-launchd.ts"
   },
   "devDependencies": {
-    "@stryker-mutator/core": "10.1.1",
-    "@stryker-mutator/typescript-checker": "10.1.1",
-    "@stryker-mutator/vitest-runner": "10.1.1",
-    "@types/node": "^22.0.0",
-    "@vitest/coverage-v8": "^3.0.0",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/typescript-checker": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@types/node": "^26.0.0",
+    "@vitest/coverage-v8": "^5.0.0",
     "dependency-cruiser": "18.9.1",
-    "eslint": "^9.0.0",
-    "fast-check": "^4.11.0",
+    "eslint": "^10.0.0",
+    "fast-check": "^5.0.0",
     "knip": "^6.47.0",
     "prettier": "^3.4.0",
     "tsx": "^4.19.0",
-    "typescript": "6.0.3",
+    "typescript": "7.1.2",
     "typescript-eslint": "^8.75.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.0.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.137.0",
-    "commander": "^13.0.0"
+    "@anthropic-ai/sdk": "^1.0.0",
+    "commander": "^15.0.0"
   },
   "repository": {
     "type": "git",
