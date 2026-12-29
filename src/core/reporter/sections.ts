@@ -119,27 +119,35 @@ export function pushStaleIndexesSection(
 
   if (staleCount === 0) {
     lines.push('All indexes are up to date.');
-  } else {
-    for (const report of reportsWithIssues) {
-      lines.push(`### ${report.indexFile.relativePath}`);
+    return;
+  }
+  for (const report of reportsWithIssues) {
+    pushIndexReport(lines, report);
+  }
+}
 
-      if (report.missingLinks.length > 0) {
-        lines.push('Missing links to:');
-        for (const f of report.missingLinks) {
-          lines.push(`- [ ] \`${f.name}\` (exists in folder, not linked)`);
-        }
-      }
+function pushIndexReport(lines: string[], report: IndexReport): void {
+  lines.push(`### ${report.indexFile.relativePath}`);
+  pushList(
+    lines,
+    'Missing links to:',
+    report.missingLinks.map(
+      (f) => `- [ ] \`${f.name}\` (exists in folder, not linked)`,
+    ),
+  );
+  pushList(
+    lines,
+    'Stale links:',
+    report.staleLinks.map(
+      (l) => `- [ ] ${targetToCode(l.target)} (linked but file does not exist)`,
+    ),
+  );
+  lines.push('');
+}
 
-      if (report.staleLinks.length > 0) {
-        lines.push('Stale links:');
-        for (const l of report.staleLinks) {
-          lines.push(
-            `- [ ] ${targetToCode(l.target)} (linked but file does not exist)`,
-          );
-        }
-      }
-      lines.push('');
-    }
+function pushList(lines: string[], heading: string, items: string[]): void {
+  if (items.length > 0) {
+    lines.push(heading, ...items);
   }
 }
 
