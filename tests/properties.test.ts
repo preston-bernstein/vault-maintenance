@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { parseWikiLinks } from '../src/core/wiki-links/wiki-link-parser.js';
 import { groupBy } from '../src/core/collections/map-lists.js';
 import { toISODateString } from '../src/core/formatting/format.js';
