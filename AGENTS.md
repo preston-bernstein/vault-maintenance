@@ -38,7 +38,7 @@ last-reviewed: 2026-12-13
 
 ## GitHub Actions rules
 
-- Pin every `uses:` to a full 40-character commit SHA with the version in a trailing comment. Dependabot keeps the pins current.
+- Pin every `uses:` to a full 40-character commit SHA with the version in a trailing comment. Renovate keeps the pins current.
 - Set `permissions: contents: read` at the top of every workflow. Raise it per job only where needed.
 - Never put `${{ github.event... }}` or `${{ inputs.x }}` inside `run:`. Pass it through `env:`.
 - Do not use `pull_request_target`. Set `persist-credentials: false` on checkout. Give every job `timeout-minutes`. No `secrets: inherit`.

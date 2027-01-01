@@ -67,7 +67,7 @@ outside this repo, so cluster controls are described in words only.
 - T13 accepted risk: the production build fetches the source by full commit hash and installs with `npm ci --ignore-scripts` from `package-lock.json`, in a container with a read-only root and dropped capabilities, behind an egress allow list. The archive has no separate checksum. Those controls are in the job manifest outside this repo.
 - T14 mitigated: the final image stage runs as `USER 1000:1000` and both stages use a digest-pinned base image in `./Dockerfile`, with `.dockerignore` keeping secrets out of the build context.
 - T15 mitigated: `tests/no-private-infra.test.ts` fails on private addresses, internal names and host aliases in tracked files, and `SECURITY.md` tells users to keep real config local. The `.gitignore` excludes `.env` files.
-- T16 open: dependencies use caret ranges and Dependabot version PRs are off here (`open-pull-requests-limit: 0` in `.github/dependabot.yml`), so updates rely on Renovate through `renovate.json`. This repo's `ci.yml` has no explicit dependency audit step; a shared workflow may add one but that was not checked. Fix: add `npm audit` or an equivalent gate.
+- T16 open: dependencies use caret ranges, and updates rely on Renovate through `renovate.json`. This repo's `ci.yml` has no explicit dependency audit step; a shared workflow may add one but that was not checked. Fix: add `npm audit` or an equivalent gate.
 
 ## LLM / agent threats
 The signal: the repo calls a model provider. `src/adapters/ai-providers/claude.ts` and
